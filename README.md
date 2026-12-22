@@ -50,6 +50,18 @@ python manage.py runserver
 Без переменной `POSTGRES_HOST` используется SQLite, без `REDIS_URL` — кэш в памяти.
 Финальный стек по ТЗ (PostgreSQL + Redis) поднимается через `docker compose`.
 
+PostgreSQL проброшен на порт **5433** (5432 на этом компьютере занят локальной службой
+PostgreSQL). Чтобы запустить Django на хосте с контейнерными БД и кэшем:
+
+```bash
+docker compose up -d db redis
+set POSTGRES_HOST=127.0.0.1
+set POSTGRES_PORT=5433
+set REDIS_URL=redis://127.0.0.1:6379/0
+python manage.py migrate
+python manage.py runserver
+```
+
 ## Проверки
 
 ```bash
