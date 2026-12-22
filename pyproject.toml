@@ -8,5 +8,5 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-python_files = ["test_*.py", "*_tests.py"]
+python_files = ["test_*.py", "*_tests.py", "tests.py"]
 testpaths = ["apps"]
