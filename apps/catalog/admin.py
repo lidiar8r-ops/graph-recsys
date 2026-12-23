@@ -19,9 +19,16 @@ class GenreAdmin(admin.ModelAdmin):
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "year", "created_at")
+    list_display = ("title", "authors_list", "year", "created_at")
     list_filter = ("genres", "year")
-    search_fields = ("title", "author__name", "description")
-    autocomplete_fields = ("author",)
+    search_fields = ("title", "authors__name", "description")
+    autocomplete_fields = ("authors",)
     filter_horizontal = ("genres",)
     date_hierarchy = "created_at"
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("authors")
+
+    @admin.display(description="Авторы")
+    def authors_list(self, obj: Item) -> str:
+        return ", ".join(author.name for author in obj.authors.all())

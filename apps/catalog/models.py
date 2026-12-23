@@ -41,13 +41,12 @@ class Item(models.Model):
     """Книга — элемент, который рекомендуется пользователю."""
 
     title = models.CharField("Название", max_length=300, db_index=True)
-    author = models.ForeignKey(
+    authors = models.ManyToManyField(
         Author,
-        verbose_name="Автор",
-        on_delete=models.SET_NULL,
-        null=True,
+        verbose_name="Авторы",
         blank=True,
         related_name="items",
+        help_text="У книги может быть несколько авторов (соавторы, сборники)",
     )
     genres = models.ManyToManyField(Genre, verbose_name="Жанры", blank=True, related_name="items")
     description = models.TextField("Аннотация", blank=True)
@@ -66,9 +65,6 @@ class Item(models.Model):
         verbose_name = "Книга"
         verbose_name_plural = "Книги"
         ordering = ["title"]
-        indexes = [
-            models.Index(fields=["author", "title"], name="item_author_title_idx"),
-        ]
         constraints = [
             # Пустые source_id не участвуют в проверке уникальности
             models.UniqueConstraint(
