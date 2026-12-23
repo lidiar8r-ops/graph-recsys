@@ -12,14 +12,14 @@ def test_item_relations_and_str():
     genre = Genre.objects.create(name="Роман")
     item = Item.objects.create(
         title="Мастер и Маргарита",
-        author=author,
         year=1925,
         source_id="1",
     )
+    item.authors.add(author)
     item.genres.add(genre)
 
     assert str(item) == "Мастер и Маргарита"
-    assert item.author == author
+    assert list(item.authors.all()) == [author]
     assert list(item.genres.all()) == [genre]
 
 
