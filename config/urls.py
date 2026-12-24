@@ -8,5 +8,5 @@ from config.views import health
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("health/", health, name="health"),
-    path("api/", include("apps.catalog.api_urls")),
+    path("api/", include("config.api_urls")),
 ]
