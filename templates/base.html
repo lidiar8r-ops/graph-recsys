@@ -33,6 +33,9 @@
         <li class="nav-item">
           <a class="nav-link" href="{% url 'frontend:recommendations' %}">Рекомендации</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'analytics:stats' %}">Статистика</a>
+        </li>
       </ul>
       <ul class="navbar-nav">
         {% if user.is_authenticated %}
