@@ -1,16 +1,35 @@
-"""Рекомендации пользователю: сборка выдачи, объяснения, холодный старт."""
+"""Рекомендации пользователю: сборка выдачи, объяснения, холодный старт, кэш."""
 
 from __future__ import annotations
 
+import hashlib
+
 import networkx as nx
+from django.core.cache import cache
 
 from apps.catalog.models import Item
 
-from .graph import ITEM_NODE, USER_NODE, get_graph, item_node, user_node
+from .graph import ITEM_NODE, USER_NODE, get_graph, graph_signature, item_node, user_node
 from .hybrid import VALID_METHODS, recommend
 from .popularity import top_popular
 
-__all__ = ["VALID_METHODS", "recommendations_for_user"]
+__all__ = ["VALID_METHODS", "recommendation_cache_key", "recommendations_for_user"]
+
+RECOMMENDATION_CACHE_TTL = 60 * 60
+RECOMMENDATION_CACHE_PREFIX = "recommender:recommendations:v1"
+
+
+def recommendation_cache_key(user_id: int, limit: int, method: str) -> str:
+    """Ключ кэша выдачи.
+
+    Сигнатура состояния взаимодействий в ключе — это и есть инвалидация:
+    после нового действия ключ меняется, а старые записи истекают по TTL.
+    Сигнатура хешируется: ключ остаётся коротким и без пробелов, пригодным
+    для любого бэкенда кэша.
+    """
+    signature = graph_signature().encode("utf-8")
+    digest = hashlib.sha1(signature).hexdigest()[:16]
+    return f"{RECOMMENDATION_CACHE_PREFIX}:{user_id}:{method}:{limit}:{digest}"
 
 
 def _profile_item_ids(graph: nx.Graph, user_id: int) -> set[int]:
@@ -81,8 +100,8 @@ def _popular_results(*, limit: int, profile_items: set[int]) -> list[dict]:
     ]
 
 
-def recommendations_for_user(user, *, limit: int = 10, method: str = "hybrid") -> list[dict]:
-    """Рекомендации для пользователя.
+def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
+    """Собрать рекомендации без кэша.
 
     Если у пользователя нет взаимодействий (холодный старт) или запрошен метод
     ``popular`` — возвращаются самые популярные книги, которых он ещё не
@@ -136,4 +155,26 @@ def recommendations_for_user(user, *, limit: int = 10, method: str = "hybrid") -
                 "components": row["components"],
             }
         )
+    return results
+
+
+def recommendations_for_user(
+    user, *, limit: int = 10, method: str = "hybrid", use_cache: bool = True
+) -> list[dict]:
+    """Рекомендации для пользователя с кэшированием.
+
+    Результат кэшируется целиком на ``RECOMMENDATION_CACHE_TTL`` секунд. Ключ
+    включает сигнатуру взаимодействий, поэтому новые действия автоматически
+    дают другой ключ. С ``use_cache=False`` выдача всегда пересчитывается —
+    это нужно для замеров и отладки.
+    """
+    key = recommendation_cache_key(user.id, limit, method)
+    if use_cache:
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+
+    results = _build_recommendations(user, limit=limit, method=method)
+    if use_cache:
+        cache.set(key, results, RECOMMENDATION_CACHE_TTL)
     return results
