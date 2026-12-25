@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Рекомендации{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Рекомендации для вас</h1>
+  <form method="get" class="d-flex gap-2">
+    <select name="method" class="form-select form-select-sm" style="width:auto">
+      {% for value, label in methods %}
+        <option value="{{ value }}" {% if value == method %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">Получить рекомендации</button>
+  </form>
+</div>
+
+{% if results %}
+  <div class="row g-3">
+    {% for row in results %}
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5 card-title">{{ row.item.title }}</h2>
+            <p class="text-muted small mb-2">
+              {% for author in row.item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if row.item.year %} · {{ row.item.year }}{% endif %}
+            </p>
+            {% if row.item.description %}
+              <p class="card-text small book-description">{{ row.item.description|truncatechars:220 }}</p>
+            {% endif %}
+            <p class="mb-1"><span class="badge text-bg-success">{{ row.explanation }}</span></p>
+            <p class="text-secondary small mb-0">
+              Скор: {{ row.score|floatformat:3 }} · метод: {{ row.method }}
+            </p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    Пока нет рекомендаций. Поставьте несколько оценок на странице
+    <a href="{% url 'frontend:preferences' %}">«Предпочтения»</a> — и вернитесь сюда.
+  </div>
+{% endif %}
+{% endblock %}

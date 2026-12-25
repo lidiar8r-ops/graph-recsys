@@ -12,8 +12,15 @@ from django.views.generic import CreateView
 
 from apps.catalog.models import Item
 from apps.interactions.models import Interaction
+from apps.recommender.services import VALID_METHODS, recommendations_for_user
 
 RATING_VALUES = [5, 4, 3, 2, 1]
+METHOD_LABELS = [
+    ("hybrid", "Гибрид"),
+    ("knn", "Похожие читатели"),
+    ("pagerank", "PageRank"),
+    ("popular", "Популярное"),
+]
 
 
 def home(request):
@@ -93,3 +100,18 @@ def _rate_item(request, query):
     if query:
         target = f"{target}?{urlencode({'q': query})}"
     return redirect(target)
+
+
+@login_required
+def recommendations(request):
+    """Персональная выдача с объяснением и переключением метода."""
+    method = request.GET.get("method", "hybrid")
+    if method not in VALID_METHODS:
+        method = "hybrid"
+
+    results = recommendations_for_user(request.user, limit=10, method=method)
+    return render(
+        request,
+        "frontend/recommendations.html",
+        {"results": results, "method": method, "methods": METHOD_LABELS},
+    )
