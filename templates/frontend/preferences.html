@@ -3,7 +3,10 @@
 {% block title %}Предпочтения{% endblock %}
 
 {% block content %}
-<h1 class="h3 mb-4">Мои предпочтения</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Мои предпочтения</h1>
+  <a class="btn btn-primary" href="{% url 'frontend:recommendations' %}">Получить рекомендации</a>
+</div>
 
 <div class="row g-4">
   <div class="col-lg-8">
