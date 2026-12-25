@@ -141,6 +141,11 @@ STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").exists() else 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# --- Аутентификация в интерфейсе ------------------------------------------
+
+LOGIN_REDIRECT_URL = "/preferences/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+
 # --- DRF ------------------------------------------------------------------
 
 REST_FRAMEWORK = {
