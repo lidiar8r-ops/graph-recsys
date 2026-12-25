@@ -1,0 +1,149 @@
+"""Тесты страниц интерфейса: вход, предпочтения, рекомендации."""
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import Client
+from django.urls import reverse
+
+from apps.catalog.models import Item
+from apps.interactions.models import Interaction
+
+User = get_user_model()
+
+
+@pytest.fixture(autouse=True)
+def clear_cache():
+    cache.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture
+def reader(db):
+    return User.objects.create_user(username="reader", password="pass-1")
+
+
+@pytest.fixture
+def book(db):
+    return Item.objects.create(title="Пикник на обочине", year=1972)
+
+
+@pytest.mark.django_db
+def test_home_redirects_to_preferences():
+    response = Client().get("/")
+
+    assert response.status_code == 302
+    assert response["Location"] == reverse("frontend:preferences")
+
+
+@pytest.mark.django_db
+def test_preferences_requires_login():
+    response = Client().get(reverse("frontend:preferences"))
+
+    assert response.status_code == 302
+    assert reverse("login") in response["Location"]
+
+
+@pytest.mark.django_db
+def test_preferences_shows_catalog(client, reader, book):
+    client.force_login(reader)
+
+    response = client.get(reverse("frontend:preferences"))
+
+    assert response.status_code == 200
+    assert "Пикник на обочине" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_rate_book_saves_and_updates(client, reader, book):
+    client.force_login(reader)
+    url = reverse("frontend:preferences")
+
+    client.post(url, {"item": book.id, "rating": 5})
+    client.post(url, {"item": book.id, "rating": 3})
+
+    interaction = Interaction.objects.get(
+        user=reader, item=book, kind=Interaction.Kind.RATING
+    )
+    assert interaction.rating == 3
+    assert Interaction.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_invalid_rating_is_rejected(client, reader, book):
+    client.force_login(reader)
+
+    response = client.post(reverse("frontend:preferences"), {"item": book.id, "rating": 9})
+
+    assert response.status_code == 302
+    assert not Interaction.objects.exists()
+
+
+@pytest.mark.django_db
+def test_search_filters_catalog(client, reader, book):
+    Item.objects.create(title="Совсем другая книга")
+    client.force_login(reader)
+
+    response = client.get(reverse("frontend:preferences"), {"q": "Пикник"})
+    content = response.content.decode()
+
+    assert "Пикник на обочине" in content
+    assert "Совсем другая книга" not in content
+
+
+@pytest.mark.django_db
+def test_recommendations_requires_login():
+    response = Client().get(reverse("frontend:recommendations"))
+
+    assert response.status_code == 302
+    assert reverse("login") in response["Location"]
+
+
+@pytest.mark.django_db
+def test_recommendations_page_shows_results(client, reader, book):
+    second = Item.objects.create(title="Вторая книга")
+    other = User.objects.create_user(username="other", password="pass-2")
+    Interaction.objects.create(
+        user=reader, item=book, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=book, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=second, kind=Interaction.Kind.RATING, rating=4
+    )
+    client.force_login(reader)
+
+    response = client.get(reverse("frontend:recommendations"))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert "Вторая книга" in content
+    assert "Похоже на" in content
+
+
+@pytest.mark.django_db
+def test_recommendations_method_switch(client, reader):
+    client.force_login(reader)
+
+    popular = client.get(reverse("frontend:recommendations"), {"method": "popular"})
+    unknown = client.get(reverse("frontend:recommendations"), {"method": "unknown"})
+
+    assert popular.status_code == 200
+    assert unknown.status_code == 200
+
+
+@pytest.mark.django_db
+def test_signup_creates_user(client):
+    response = client.post(
+        reverse("frontend:signup"),
+        {
+            "username": "newbie",
+            "password1": "strong-pass-123",
+            "password2": "strong-pass-123",
+        },
+    )
+
+    assert response.status_code == 302
+    assert User.objects.filter(username="newbie").exists()
