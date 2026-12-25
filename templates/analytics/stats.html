@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Статистика</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ overview.items }}</div>
+        <div class="text-muted small">книг в каталоге</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ overview.users }}</div>
+        <div class="text-muted small">читателей с действиями</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ overview.interactions }}</div>
+        <div class="text-muted small">взаимодействий</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ overview.coverage_percent }}%</div>
+        <div class="text-muted small">книг задействовано</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Популярные книги (взвешенный вес действий)</h2>
+        <canvas id="popularChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Крупнейшие жанры каталога</h2>
+        <canvas id="genresChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Виды действий</h2>
+        <canvas id="kindsChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Распределение оценок</h2>
+        <canvas id="ratingsChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-body">
+    <h2 class="h6 text-uppercase text-muted mb-3">Топ популярных книг</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Книга</th>
+            <th class="text-end">Вес</th>
+            <th class="text-end">Действий</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in popular %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ row.title }}</td>
+              <td class="text-end">{{ row.score }}</td>
+              <td class="text-end">{{ row.interactions }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center">Данных пока нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{{ popular_data|json_script:"popular-data" }}
+{{ genres_data|json_script:"genres-data" }}
+{{ kinds_data|json_script:"kinds-data" }}
+{{ ratings_data|json_script:"ratings-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const readData = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  const popular = readData("popular-data");
+  new Chart(document.getElementById("popularChart"), {
+    type: "bar",
+    data: {
+      labels: popular.labels,
+      datasets: [{ label: "Вес действий", data: popular.values, backgroundColor: "#0d6efd" }]
+    },
+    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+  });
+
+  const genres = readData("genres-data");
+  new Chart(document.getElementById("genresChart"), {
+    type: "doughnut",
+    data: {
+      labels: genres.labels,
+      datasets: [{
+        data: genres.values,
+        backgroundColor: ["#0d6efd", "#6610f2", "#6f42c1", "#d63384", "#dc3545",
+                          "#fd7e14", "#ffc107", "#198754", "#20c997", "#0dcaf0"]
+      }]
+    },
+    options: { plugins: { legend: { position: "bottom" } } }
+  });
+
+  const kinds = readData("kinds-data");
+  new Chart(document.getElementById("kindsChart"), {
+    type: "pie",
+    data: {
+      labels: kinds.labels,
+      datasets: [{ data: kinds.values, backgroundColor: ["#198754", "#ffc107", "#0dcaf0"] }]
+    },
+    options: { plugins: { legend: { position: "bottom" } } }
+  });
+
+  const ratings = readData("ratings-data");
+  new Chart(document.getElementById("ratingsChart"), {
+    type: "bar",
+    data: {
+      labels: ratings.labels,
+      datasets: [{ label: "Оценок", data: ratings.values, backgroundColor: "#198754" }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}
