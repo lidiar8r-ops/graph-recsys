@@ -3,6 +3,8 @@ djangorestframework==3.16.1
 django-filter==26.2
 psycopg[binary]==3.3.10
 networkx==3.7
+numpy==2.5.5
+scipy==1.18.1
 redis==8.2.1
 python-dotenv==1.2.4
 pytest==9.2.0
