@@ -10,3 +10,22 @@ select = ["E", "F", "I", "B", "UP"]
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py", "*_tests.py", "tests.py"]
 testpaths = ["apps"]
+
+[tool.coverage.run]
+source = ["apps"]
+omit = [
+    "*/migrations/*",
+    "*/admin.py",
+    "*/apps.py",
+    "*/test_*.py",
+    "*/tests.py",
+    "*/conftest.py",
+    "config/asgi.py",
+    "config/wsgi.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
