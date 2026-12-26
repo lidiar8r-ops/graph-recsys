@@ -13,6 +13,7 @@ from rest_framework import viewsets
 
 from apps.catalog.filters import ItemFilter
 from apps.catalog.models import Author, Genre, Item
+from apps.catalog.search import filter_items_by_text
 from apps.catalog.serializers import AuthorSerializer, GenreSerializer, ItemSerializer
 
 
@@ -22,9 +23,14 @@ class ItemViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Item.objects.prefetch_related("authors", "genres").all()
     serializer_class = ItemSerializer
     filterset_class = ItemFilter
-    search_fields = ["title", "authors__name", "genres__name"]
     ordering_fields = ["title", "year", "id"]
     ordering = ["title"]
+
+    def get_queryset(self):
+        """Поиск по названию, авторам и жанрам — регистронезависимый."""
+        queryset = super().get_queryset()
+        search = self.request.query_params.get("search", "").strip()
+        return filter_items_by_text(queryset, search)
 
 
 class AuthorViewSet(viewsets.ReadOnlyModelViewSet):
