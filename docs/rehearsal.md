@@ -44,6 +44,7 @@
 - [ ] `docker compose exec web python manage.py import_catalog` (если база пустая).
 - [ ] `docker compose exec web python manage.py seed_demo --users 300` (если нет пользователей).
 - [ ] Проверить вход `demo_0001` / `demo-pass-12345`.
+- [ ] После обновления кода сбросить кэш: `docker compose exec redis redis-cli FLUSHALL`.
 - [ ] Открыть заранее вкладки: предпочтения, рекомендации, статистика.
 - [ ] Проверить звук и микрофон; закрыть лишние окна и уведомления.
 - [ ] Подготовить запись экрана как запасной вариант.
