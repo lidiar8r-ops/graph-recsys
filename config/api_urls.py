@@ -11,6 +11,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from apps.analytics.views import StatsAPIView
 from apps.catalog.views import AuthorViewSet, GenreViewSet, ItemViewSet
 from apps.interactions.views import InteractionViewSet
 from apps.recommender.views import RecommendationView
@@ -23,5 +24,6 @@ router.register("interactions", InteractionViewSet, basename="interaction")
 
 urlpatterns = [
     path("recommendations/", RecommendationView.as_view(), name="recommendations"),
+    path("stats/", StatsAPIView.as_view(), name="stats"),
     *router.urls,
 ]

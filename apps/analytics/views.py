@@ -1,8 +1,25 @@
-"""Страница статистики: популярность, жанры, активность и покрытие каталога."""
+"""Страница статистики и JSON-API аналитики."""
 
 from django.shortcuts import render
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.analytics import services
+
+
+class StatsAPIView(APIView):
+    """Публичная JSON-статистика: те же данные, что на странице `/stats/`."""
+
+    def get(self, request):
+        return Response(
+            {
+                "overview": services.overview(),
+                "popular": services.popular_titles(limit=10),
+                "genres": services.genre_distribution(limit=10),
+                "interactions": services.interaction_breakdown(),
+                "ratings": services.rating_distribution(),
+            }
+        )
 
 
 def stats(request):
