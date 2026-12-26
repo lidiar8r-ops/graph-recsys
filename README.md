@@ -53,6 +53,8 @@ docker compose exec web python manage.py seed_demo --users 300
 3. На «Предпочтениях» поставьте несколько оценок.
 4. Нажмите «Получить рекомендации» — увидите top-10 с объяснениями.
 5. Откройте «Статистику» — популярность, жанры и покрытие каталога.
+6. Подобрать контрастных читателей для показа:
+   `docker compose exec web python manage.py demo_showcase`.
 
 Доступно 300 демо-читателей `demo_0001`…`demo_0300` с разными вкусами и одним
 паролем. Для показа персонализации удобно сравнивать выдачу под двумя-тремя
@@ -87,6 +89,28 @@ set REDIS_URL=redis://127.0.0.1:6379/0
 python manage.py migrate
 python manage.py runserver
 ```
+
+## Локальный PostgreSQL без Docker
+
+Если PostgreSQL установлен на машине (например, версия 18 на порту 5432),
+Docker не нужен:
+
+```bash
+psql -U postgres -h 127.0.0.1 -p 5432 -c "CREATE USER recsys WITH PASSWORD 'recsys';"
+psql -U postgres -h 127.0.0.1 -p 5432 -c "CREATE DATABASE recsys OWNER recsys;"
+set POSTGRES_HOST=127.0.0.1
+set POSTGRES_PORT=5432
+set POSTGRES_DB=recsys
+set POSTGRES_USER=recsys
+set POSTGRES_PASSWORD=recsys
+python manage.py migrate
+python manage.py import_catalog
+python manage.py seed_demo --users 300
+python manage.py runserver
+```
+
+Redis не обязателен: без `REDIS_URL` кэш работает в памяти. Если нужен Redis,
+подойдёт Docker (`docker run -d -p 6379:6379 redis:7-alpine`) или Memurai.
 
 ## Проверки
 
