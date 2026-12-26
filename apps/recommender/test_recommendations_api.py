@@ -101,3 +101,7 @@ def test_method_switch_and_validation(reader, other, books):
     assert client.get(URL, {"limit": 0}).status_code == 400
     assert client.get(URL, {"limit": 51}).status_code == 400
     assert client.get(URL, {"limit": "abc"}).status_code == 400
+
+    pagerank = client.get(URL, {"method": "pagerank", "limit": 5})
+    titles = [row["item"]["title"] for row in pagerank.data["results"]]
+    assert "Alpha" not in titles  # прочитанное не рекомендуем и в PageRank
