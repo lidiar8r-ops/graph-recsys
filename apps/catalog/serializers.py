@@ -22,13 +22,14 @@ class AuthorSerializer(serializers.ModelSerializer):
 
 
 class GenreSerializer(serializers.ModelSerializer):
-    """Жанр: id, имя и число связанных книг."""
+    """Жанр: код FB2, русское название и число связанных книг."""
 
     items_count = serializers.IntegerField(read_only=True)
+    display_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = Genre
-        fields = ["id", "name", "items_count"]
+        fields = ["id", "name", "display_name", "items_count"]
 
 
 class AuthorRef(serializers.ModelSerializer):
@@ -40,11 +41,13 @@ class AuthorRef(serializers.ModelSerializer):
 
 
 class GenreRef(serializers.ModelSerializer):
-    """Короткая ссылка на жанр для карточки книги (без счётчика книг)."""
+    """Короткая ссылка на жанр для карточки книги: код и русское название."""
+
+    display_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = Genre
-        fields = ["id", "name"]
+        fields = ["id", "name", "display_name"]
 
 
 class ItemSerializer(serializers.ModelSerializer):

@@ -46,6 +46,7 @@ def test_item_list_returns_nested_authors_and_genres(client, books):
     assert first["title"] == "Властелин колец"
     assert first["authors"] == [{"id": books["tolkien"].id, "name": "Дж. Р. Р. Толкин"}]
     assert [genre["name"] for genre in first["genres"]] == ["fantasy"]
+    assert first["genres"][0]["display_name"] == "Фэнтези"
 
 
 @pytest.mark.django_db
