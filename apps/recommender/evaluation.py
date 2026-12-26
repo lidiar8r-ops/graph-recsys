@@ -84,12 +84,18 @@ def _method_ids(
     profiles,
     popular: dict[int, float],
     rng: random.Random,
+    exclude: frozenset[int],
 ) -> dict[str, list[int]]:
     def ids(method: str) -> list[int]:
         return [
             row["item_id"]
             for row in recommend(
-                user_id, limit=limit, method=method, graph=graph, profiles=profiles
+                user_id,
+                limit=limit,
+                method=method,
+                graph=graph,
+                profiles=profiles,
+                exclude=exclude,
             )
         ]
 
@@ -144,6 +150,7 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
             profiles=user_profiles_copy,
             popular=popular,
             rng=rng,
+            exclude=frozenset(profile),
         )
 
         for name, ids in outputs.items():

@@ -113,7 +113,9 @@ def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
     if method == "popular" or not profile_items:
         return _popular_results(limit=limit, profile_items=profile_items)
 
-    scored = recommend(user.id, limit=limit, method=method, graph=graph)
+    scored = recommend(
+        user.id, limit=limit, method=method, graph=graph, exclude=profile_items
+    )
     scored = [row for row in scored if row["item_id"] not in profile_items][:limit]
     if not scored:
         return _popular_results(limit=limit, profile_items=profile_items)

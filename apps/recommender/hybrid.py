@@ -92,7 +92,12 @@ def content_scores(user_id: int, item_ids: set[int] | None = None) -> dict[int, 
 
 
 def _single_method_rows(
-    scores: dict[int, float], *, limit: int, pool: int, name: str
+    scores: dict[int, float],
+    *,
+    limit: int,
+    pool: int,
+    name: str,
+    exclude: frozenset[int] = frozenset(),
 ) -> list[dict]:
     normalized = _min_max(_top(scores, pool))
     rows = [
@@ -102,6 +107,7 @@ def _single_method_rows(
             "components": {name: round(score, 4)},
         }
         for item_id, score in normalized.items()
+        if item_id not in exclude
     ]
     rows.sort(key=lambda row: (-row["score"], row["item_id"]))
     return rows[:limit]
@@ -117,15 +123,18 @@ def recommend(
     neighbors: int = 10,
     candidate_pool: int = 200,
     weights: dict[str, float] | None = None,
+    exclude: set[int] | None = None,
 ) -> list[dict]:
     """Рекомендации для пользователя.
 
     ``method`` — ``hybrid`` (по умолчанию), ``knn`` или ``pagerank``;
-    ``popular`` обрабатывается в сервисе. Возвращает список словарей
-    ``item_id``, ``score`` и ``components`` — вклад каждого алгоритма.
+    ``popular`` обрабатывается в сервисе. ``exclude`` — книги, которые нельзя
+    рекомендовать (обычно уже прочитанные): исключаются во всех методах.
+    Возвращает список словарей ``item_id``, ``score`` и ``components``.
     """
     if limit <= 0:
         return []
+    exclude = frozenset(exclude or ())
     graph = graph if graph is not None else get_graph()
     profiles = profiles if profiles is not None else user_profiles(graph)
     if not profiles.get(user_id):
@@ -134,18 +143,26 @@ def recommend(
     cf_scores = knn_scores(user_id, graph=graph, profiles=profiles, neighbors=neighbors)
 
     if method == "knn":
-        return _single_method_rows(cf_scores, limit=limit, pool=candidate_pool, name="cf")
+        return _single_method_rows(
+            cf_scores, limit=limit, pool=candidate_pool, name="cf", exclude=exclude
+        )
 
     item_graph = build_item_graph(graph)
     pr_scores = personalized_pagerank(user_id, graph=graph, item_graph=item_graph)
     if method == "pagerank":
         return _single_method_rows(
-            pr_scores, limit=limit, pool=candidate_pool, name="pagerank"
+            pr_scores,
+            limit=limit + len(exclude),
+            pool=candidate_pool,
+            name="pagerank",
+            exclude=exclude,
         )
     if method != "hybrid":
         raise ValueError(f"Неизвестный метод рекомендаций: {method}")
 
-    candidates = set(_top(cf_scores, candidate_pool)) | set(_top(pr_scores, candidate_pool))
+    candidates = (
+        set(_top(cf_scores, candidate_pool)) | set(_top(pr_scores, candidate_pool))
+    ) - exclude
     if not candidates:
         return []
 
