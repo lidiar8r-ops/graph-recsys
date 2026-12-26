@@ -52,6 +52,20 @@ def test_overview_and_distributions():
 
 
 @pytest.mark.django_db
+def test_genre_distribution_merges_same_display_name():
+    first = Genre.objects.create(name="popadancy")
+    second = Genre.objects.create(name="popadanec")
+    first_book = Item.objects.create(title="Первая")
+    first_book.genres.add(first)
+    second_book = Item.objects.create(title="Вторая")
+    second_book.genres.add(second)
+
+    genres = services.genre_distribution()
+
+    assert {"name": "Попаданцы", "items": 2} in genres
+
+
+@pytest.mark.django_db
 def test_stats_page_renders_chart_data():
     reader = User.objects.create_user(username="reader", password="pass-1")
     item = Item.objects.create(title="Пикник на обочине")

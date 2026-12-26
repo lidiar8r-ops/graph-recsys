@@ -43,15 +43,18 @@ def popular_titles(limit: int = 10) -> list[dict]:
 
 
 def genre_distribution(limit: int = 10) -> list[dict]:
-    """Самые крупные жанры каталога по числу книг."""
-    rows = (
-        Genre.objects.annotate(items_count=Count("items"))
-        .filter(items_count__gt=0)
-        .order_by("-items_count", "name")[:limit]
-    )
-    return [
-        {"name": display_genre(genre.name), "items": genre.items_count} for genre in rows
-    ]
+    """Самые крупные жанры каталога по числу книг.
+
+    Разные коды FB2 с одинаковым русским названием (например, `popadanec`
+    и `popadancy`) объединяются в один жанр.
+    """
+    rows = Genre.objects.annotate(items_count=Count("items")).filter(items_count__gt=0)
+    counts: dict[str, int] = {}
+    for genre in rows:
+        name = display_genre(genre.name)
+        counts[name] = counts.get(name, 0) + genre.items_count
+    top = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:limit]
+    return [{"name": name, "items": count} for name, count in top]
 
 
 def interaction_breakdown() -> list[dict]:

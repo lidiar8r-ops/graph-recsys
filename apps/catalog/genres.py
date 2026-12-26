@@ -131,6 +131,12 @@ FB2_GENRE_TITLES = {
     "techno": "Технофэнтези",
     "city_fantasy": "Городское фэнтези",
     "proza_sovremennaya": "Современная проза",
+    "compilation": "Сборник",
+    "collection": "Сборник",
+    "author_collection": "Авторский сборник",
+    "autor_collection": "Авторский сборник",
+    "sf_rus": "Русская фантастика",
+    "litrpg": "ЛитРПГ",
 }
 
 
