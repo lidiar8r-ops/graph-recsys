@@ -121,6 +121,7 @@ def test_recommendations_page_shows_results(client, reader, book):
     assert response.status_code == 200
     assert "Вторая книга" in content
     assert "Похоже на" in content
+    assert "CF" in content
 
 
 @pytest.mark.django_db
