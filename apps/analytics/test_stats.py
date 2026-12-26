@@ -66,3 +66,20 @@ def test_stats_page_renders_chart_data():
     assert "Пикник на обочине" in content
     assert "popular-data" in content
     assert "chart.js" in content
+
+
+@pytest.mark.django_db
+def test_stats_api_returns_json():
+    reader = User.objects.create_user(username="reader", password="pass-1")
+    item = Item.objects.create(title="Пикник на обочине")
+    Interaction.objects.create(
+        user=reader, item=item, kind=Interaction.Kind.RATING, rating=5
+    )
+
+    response = Client().get("/api/stats/")
+    data = response.json()
+
+    assert response.status_code == 200
+    assert set(data) == {"overview", "popular", "genres", "interactions", "ratings"}
+    assert data["overview"]["items"] == 1
+    assert data["popular"][0]["title"] == "Пикник на обочине"
