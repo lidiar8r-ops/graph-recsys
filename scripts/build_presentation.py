@@ -15,6 +15,7 @@ from pptx.util import Inches, Pt
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT = BASE_DIR / "docs" / "presentation.pptx"
+SCREENSHOTS = BASE_DIR / "docs" / "screenshots"
 
 PRIMARY = RGBColor(0x0D, 0x6E, 0xFD)
 DARK = RGBColor(0x1F, 0x29, 0x37)
@@ -142,7 +143,26 @@ def add_architecture(prs, number=4):
     _footer(slide, number)
 
 
-def add_metrics(prs, number=8):
+def add_screens(prs, number=7):
+    slide = _blank(prs)
+    _accent(slide)
+    _text(slide, 0.7, 0.4, 12.0, 0.8, "Экраны сервиса", size=30, bold=True, color=PRIMARY)
+    items = [
+        ("03-preferences.png", "Предпочтения: оценки и жанры"),
+        ("04-recommendations-hybrid.png", "Рекомендации: объяснение и вклад"),
+        ("06-stats.png", "Статистика: популярность и охват"),
+    ]
+    left = 0.5
+    for filename, caption in items:
+        slide.shapes.add_picture(
+            str(SCREENSHOTS / filename), Inches(left), Inches(1.45), width=Inches(4.05)
+        )
+        _text(slide, left, 4.15, 4.05, 0.5, caption, size=12, color=GRAY)
+        left += 4.2
+    _footer(slide, number)
+
+
+def add_metrics(prs, number=9):
     slide = _blank(prs)
     _accent(slide)
     _text(slide, 0.7, 0.4, 12.0, 0.8, "Метрики качества", size=30, bold=True, color=PRIMARY)
@@ -219,33 +239,34 @@ def build() -> Path:
         "Другой аккаунт demo_0002 — другие вкусы и другая выдача",
         "Запасной план: запись экрана и скриншоты",
     ])
-    add_bullets(prs, 7, "Тесты", [
+    add_screens(prs)
+    add_bullets(prs, 8, "Тесты", [
         "88 тестов, покрытие прикладного кода 94%",
         "Сквозной сценарий: регистрация → оценка → рекомендации → статистика",
         "Покрыты алгоритмы, API, кэш, интерфейс и статистика",
         "pytest, ruff и manage.py check — зелёные",
     ])
-    add_metrics(prs)
-    add_bullets(prs, 9, "Производительность и кэш", [
+    add_metrics(prs, 9)
+    add_bullets(prs, 10, "Производительность и кэш", [
         "Повтор выдачи из Redis: 3.8 мс против ~90 мс без кэша",
         "Ускорение ≈48×",
         "Ключ кэша — хеш сигнатуры действий",
         "Новое действие даёт новый ключ; граф сбрасывается сигналом",
     ])
-    add_bullets(prs, 10, "Бизнес-ценность", [
+    add_bullets(prs, 11, "Бизнес-ценность", [
         "Меньше времени на выбор книги — выдача за один клик",
         "Прозрачность: объяснение повышает доверие к рекомендациям",
         "Кэш снижает нагрузку на сервер при повторных запросах",
         "Охват каталога: рекомендации показывают книги вне «популярного топа»",
         "Проценты выручки не заявляю — нужны данные реального продукта",
     ])
-    add_bullets(prs, 11, "Ограничения и развитие", [
+    add_bullets(prs, 12, "Ограничения и развитие", [
         "Реальных оценок мало — CF показана на синтетике",
         "Веса гибрида подобраны вручную",
         "Развитие: реальные пользователи, онлайн-обучение, BiRank",
         "При росте — графовая БД и обновление кэша в реальном времени",
     ])
-    add_bullets(prs, 12, "Заключение", [
+    add_bullets(prs, 13, "Заключение", [
         "Работающий сервис: граф, три алгоритма, гибрид, объяснения",
         "88 тестов, покрытие 94%, гибрид hit@10 0.19, кэш ≈48×",
         "Репозиторий и README: запуск одной командой",
