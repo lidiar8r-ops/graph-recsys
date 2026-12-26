@@ -22,7 +22,7 @@
 <body class="bg-light">
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'frontend:preferences' %}">Книжные рекомендации</a>
+    <a class="navbar-brand" href="{% url 'frontend:home' %}">Книжные рекомендации</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#navbarNav" aria-controls="navbarNav"
             aria-expanded="false" aria-label="Меню">
@@ -42,12 +42,12 @@
                {% if current == 'frontend:recommendations' %}aria-current="page"{% endif %}
                href="{% url 'frontend:recommendations' %}">Рекомендации</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'analytics:stats' %}active{% endif %}"
+               {% if current == 'analytics:stats' %}aria-current="page"{% endif %}
+               href="{% url 'analytics:stats' %}">Статистика</a>
+          </li>
         {% endif %}
-        <li class="nav-item">
-          <a class="nav-link {% if current == 'analytics:stats' %}active{% endif %}"
-             {% if current == 'analytics:stats' %}aria-current="page"{% endif %}
-             href="{% url 'analytics:stats' %}">Статистика</a>
-        </li>
       </ul>
       {% endwith %}
       <ul class="navbar-nav">
