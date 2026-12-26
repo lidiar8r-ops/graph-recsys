@@ -30,11 +30,40 @@ def book(db):
 
 
 @pytest.mark.django_db
-def test_home_redirects_to_preferences():
+def test_home_shows_landing_for_anonymous():
     response = Client().get("/")
+
+    assert response.status_code == 200
+    assert "Книги, которые подойдут именно вам" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_home_redirects_authenticated(client, reader):
+    client.force_login(reader)
+
+    response = client.get("/")
 
     assert response.status_code == 302
     assert response["Location"] == reverse("frontend:preferences")
+
+
+@pytest.mark.django_db
+def test_login_page_hides_personal_nav():
+    response = Client().get(reverse("login"))
+    content = response.content.decode()
+
+    assert "Статистика" in content
+    assert "Предпочтения" not in content
+    assert "Рекомендации" not in content
+
+
+@pytest.mark.django_db
+def test_authenticated_nav_shows_personal_links(client, reader):
+    client.force_login(reader)
+
+    content = client.get(reverse("frontend:preferences")).content.decode()
+
+    assert "Рекомендации" in content
 
 
 @pytest.mark.django_db
