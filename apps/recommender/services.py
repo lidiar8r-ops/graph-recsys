@@ -168,13 +168,14 @@ def recommendations_for_user(
     дают другой ключ. С ``use_cache=False`` выдача всегда пересчитывается —
     это нужно для замеров и отладки.
     """
-    key = recommendation_cache_key(user.id, limit, method)
+    key = None
     if use_cache:
+        key = recommendation_cache_key(user.id, limit, method)
         cached = cache.get(key)
         if cached is not None:
             return cached
 
     results = _build_recommendations(user, limit=limit, method=method)
-    if use_cache:
+    if key is not None:
         cache.set(key, results, RECOMMENDATION_CACHE_TTL)
     return results
