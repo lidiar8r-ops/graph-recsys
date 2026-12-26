@@ -24,8 +24,10 @@ METHOD_LABELS = [
 
 
 def home(request):
-    """Главная страница — сразу к вводу предпочтений."""
-    return redirect("frontend:preferences")
+    """Главная: гостям — описание сервиса, авторизованным — предпочтения."""
+    if request.user.is_authenticated:
+        return redirect("frontend:preferences")
+    return render(request, "frontend/home.html")
 
 
 class SignUpView(CreateView):
