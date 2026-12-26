@@ -93,6 +93,15 @@ def test_search_filters_catalog(client, reader, book):
 
 
 @pytest.mark.django_db
+def test_search_is_case_insensitive_for_cyrillic(client, reader, book):
+    client.force_login(reader)
+
+    response = client.get(reverse("frontend:preferences"), {"q": "пикник"})
+
+    assert "Пикник на обочине" in response.content.decode()
+
+
+@pytest.mark.django_db
 def test_recommendations_requires_login():
     response = Client().get(reverse("frontend:recommendations"))
 

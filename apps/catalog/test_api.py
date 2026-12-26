@@ -66,13 +66,23 @@ def test_item_detail_404(client, db):
 
 @pytest.mark.django_db
 def test_search_by_title_and_author(client, books):
-    # Регистр запроса совпадает с данными: в SQLite LIKE регистрозависим для кириллицы,
-    # регистронезависимый поиск (ILIKE) проверяется на PostgreSQL.
-    by_title = client.get("/api/items/", {"search": "Хоббит"})
-    by_author = client.get("/api/items/", {"search": "Пратчетт"})
+    # Поиск регистронезависимый, в том числе для кириллицы.
+    by_title = client.get("/api/items/", {"search": "хоббит"})
+    by_author = client.get("/api/items/", {"search": "пратчетт"})
 
     assert [item["title"] for item in by_title.data["results"]] == ["Хоббит"]
     assert [item["title"] for item in by_author.data["results"]] == ["Нация без фантазии"]
+
+
+@pytest.mark.django_db
+def test_search_by_genre_is_case_insensitive(client, db):
+    genre = Genre.objects.create(name="Бытовое фэнтези")
+    book = Item.objects.create(title="Участковый некромант")
+    book.genres.add(genre)
+
+    response = client.get("/api/items/", {"search": "бытовое фэнтези"})
+
+    assert [item["title"] for item in response.data["results"]] == ["Участковый некромант"]
 
 
 @pytest.mark.django_db
