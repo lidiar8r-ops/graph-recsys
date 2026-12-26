@@ -52,9 +52,10 @@ def test_login_page_hides_personal_nav():
     response = Client().get(reverse("login"))
     content = response.content.decode()
 
-    assert "Статистика" in content
+    assert "Статистика" not in content
     assert "Предпочтения" not in content
     assert "Рекомендации" not in content
+    assert "Войти" in content
 
 
 @pytest.mark.django_db
@@ -64,6 +65,7 @@ def test_authenticated_nav_shows_personal_links(client, reader):
     content = client.get(reverse("frontend:preferences")).content.decode()
 
     assert "Рекомендации" in content
+    assert "Статистика" in content
 
 
 @pytest.mark.django_db
