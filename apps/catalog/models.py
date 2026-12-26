@@ -8,6 +8,8 @@
 
 from django.db import models
 
+from apps.catalog.genres import display_genre
+
 
 class Author(models.Model):
     """Автор книги."""
@@ -32,6 +34,11 @@ class Genre(models.Model):
         verbose_name = "Жанр"
         verbose_name_plural = "Жанры"
         ordering = ["name"]
+
+    @property
+    def display_name(self) -> str:
+        """Русское название для интерфейса; код остаётся в `name`."""
+        return display_genre(self.name)
 
     def __str__(self) -> str:
         return self.name
