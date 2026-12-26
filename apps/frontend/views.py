@@ -5,12 +5,12 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView
 
 from apps.catalog.models import Item
+from apps.catalog.search import filter_items_by_text
 from apps.interactions.models import Interaction
 from apps.recommender.services import VALID_METHODS, recommendations_for_user
 
@@ -44,14 +44,9 @@ def preferences(request):
     if request.method == "POST":
         return _rate_item(request, query)
 
-    items = Item.objects.prefetch_related("authors", "genres").all()
-    if query:
-        items = items.filter(
-            Q(title__icontains=query)
-            | Q(authors__name__icontains=query)
-            | Q(genres__name__icontains=query)
-        ).distinct()
-    items = items[:30]
+    items = filter_items_by_text(
+        Item.objects.prefetch_related("authors", "genres"), query
+    )[:30]
 
     ratings = dict(
         Interaction.objects.filter(user=request.user, kind=Interaction.Kind.RATING)
