@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.db.models import Count
 
+from apps.catalog.genres import display_genre
 from apps.catalog.models import Genre, Item
 from apps.interactions.models import Interaction
 from apps.recommender.popularity import top_popular
@@ -48,7 +49,9 @@ def genre_distribution(limit: int = 10) -> list[dict]:
         .filter(items_count__gt=0)
         .order_by("-items_count", "name")[:limit]
     )
-    return [{"name": genre.name, "items": genre.items_count} for genre in rows]
+    return [
+        {"name": display_genre(genre.name), "items": genre.items_count} for genre in rows
+    ]
 
 
 def interaction_breakdown() -> list[dict]:
