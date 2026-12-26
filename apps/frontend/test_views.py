@@ -143,6 +143,18 @@ def test_long_description_can_be_expanded(client, reader):
 
 
 @pytest.mark.django_db
+def test_description_expansion_has_no_gap(client, reader):
+    description = "A" * 140 + "B" * 20
+    Item.objects.create(title="Без разрыва", description=description)
+    client.force_login(reader)
+
+    content = client.get(reverse("frontend:preferences")).content.decode()
+
+    assert "A" * 140 in content
+    assert "B" * 20 in content
+
+
+@pytest.mark.django_db
 def test_recommendations_requires_login():
     response = Client().get(reverse("frontend:recommendations"))
 

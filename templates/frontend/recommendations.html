@@ -31,7 +31,7 @@
               {% if row.item.year %} · {{ row.item.year }}{% endif %}
             </p>
             {% if row.item.description %}
-              <p class="card-text small book-description">{{ row.item.description|truncatechars:220 }}</p>
+              <p class="card-text small book-description">{{ row.item.description|slice:":220" }}{% if row.item.description|length > 220 %}…{% endif %}</p>
               {% if row.item.description|length > 220 %}
                 <details>
                   <summary class="text-secondary small">Показать полностью</summary>
