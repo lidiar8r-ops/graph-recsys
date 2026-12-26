@@ -35,12 +35,18 @@
                 {% endfor %}
               </div>
               {% if row.item.description %}
-                <p class="text-secondary small mb-1 mt-1">{{ row.item.description|slice:":140" }}{% if row.item.description|length > 140 %}…{% endif %}</p>
+                <p class="text-secondary small mb-1 mt-1">
+                  {{ row.item.description|slice:":140" }}{% if row.item.description|length > 140 %}<span class="collapse desc-more" id="desc-{{ row.item.id }}">{{ row.item.description|slice:"140:" }}</span>{% endif %}
+                </p>
                 {% if row.item.description|length > 140 %}
-                  <details>
-                    <summary class="text-secondary small">Показать полностью</summary>
-                    <p class="text-secondary small mb-0 mt-1">{{ row.item.description|slice:"140:" }}</p>
-                  </details>
+                  <div class="mb-1">
+                    <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#desc-{{ row.item.id }}"
+                            data-more="Показать полностью" data-less="Свернуть"
+                            aria-expanded="false" aria-controls="desc-{{ row.item.id }}">
+                      Показать полностью
+                    </button>
+                  </div>
                 {% endif %}
               {% endif %}
               {% if row.rating %}

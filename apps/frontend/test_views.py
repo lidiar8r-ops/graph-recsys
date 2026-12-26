@@ -140,6 +140,7 @@ def test_long_description_can_be_expanded(client, reader):
     content = client.get(reverse("frontend:preferences")).content.decode()
 
     assert "Показать полностью" in content
+    assert 'data-less="Свернуть"' in content
 
 
 @pytest.mark.django_db
