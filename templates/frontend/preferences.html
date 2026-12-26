@@ -36,6 +36,12 @@
               </div>
               {% if row.item.description %}
                 <p class="text-secondary small mb-1 mt-1">{{ row.item.description|truncatechars:140 }}</p>
+                {% if row.item.description|length > 140 %}
+                  <details>
+                    <summary class="text-secondary small">Показать полностью</summary>
+                    <p class="text-secondary small mb-0 mt-1">{{ row.item.description|slice:"140:" }}</p>
+                  </details>
+                {% endif %}
               {% endif %}
               {% if row.rating %}
                 <span class="badge text-bg-success">ваша оценка: {{ row.rating }}</span>

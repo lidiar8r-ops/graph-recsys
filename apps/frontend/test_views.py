@@ -133,6 +133,16 @@ def test_search_is_case_insensitive_for_cyrillic(client, reader, book):
 
 
 @pytest.mark.django_db
+def test_long_description_can_be_expanded(client, reader):
+    Item.objects.create(title="Длинная", description="Описание " * 40)
+    client.force_login(reader)
+
+    content = client.get(reverse("frontend:preferences")).content.decode()
+
+    assert "Показать полностью" in content
+
+
+@pytest.mark.django_db
 def test_recommendations_requires_login():
     response = Client().get(reverse("frontend:recommendations"))
 
