@@ -14,6 +14,9 @@
       border: 1px solid #ced4da; border-radius: .375rem;
     }
     .book-description { white-space: pre-line; }
+    .hero-gradient { background: linear-gradient(135deg, #1f2937 0%, #0d6efd 100%); }
+    .card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
   </style>
 </head>
 <body class="bg-light">
@@ -28,16 +31,18 @@
     <div class="collapse navbar-collapse" id="navbarNav">
       {% with current=request.resolver_match.view_name %}
       <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link {% if current == 'frontend:preferences' %}active{% endif %}"
-             {% if current == 'frontend:preferences' %}aria-current="page"{% endif %}
-             href="{% url 'frontend:preferences' %}">Предпочтения</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if current == 'frontend:recommendations' %}active{% endif %}"
-             {% if current == 'frontend:recommendations' %}aria-current="page"{% endif %}
-             href="{% url 'frontend:recommendations' %}">Рекомендации</a>
-        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'frontend:preferences' %}active{% endif %}"
+               {% if current == 'frontend:preferences' %}aria-current="page"{% endif %}
+               href="{% url 'frontend:preferences' %}">Предпочтения</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current == 'frontend:recommendations' %}active{% endif %}"
+               {% if current == 'frontend:recommendations' %}aria-current="page"{% endif %}
+               href="{% url 'frontend:recommendations' %}">Рекомендации</a>
+          </li>
+        {% endif %}
         <li class="nav-item">
           <a class="nav-link {% if current == 'analytics:stats' %}active{% endif %}"
              {% if current == 'analytics:stats' %}aria-current="page"{% endif %}
@@ -59,7 +64,9 @@
         {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Войти</a></li>
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'frontend:signup' %}">Регистрация</a>
+            <a class="btn btn-outline-light btn-sm ms-2" href="{% url 'frontend:signup' %}">
+              Регистрация
+            </a>
           </li>
         {% endif %}
       </ul>
