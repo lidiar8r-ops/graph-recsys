@@ -372,6 +372,9 @@ pytest --cov=apps --cov-report=term-missing
 Подробный план (цель, требования, архитектура, этапы, метрики, риски) — в
 [`docs/plan.md`](docs/plan.md).
 
+Презентация к защите: [`docs/presentation.pptx`](docs/presentation.pptx)
+(текст слайдов и реплики — [`docs/presentation.md`](docs/presentation.md)).
+
 ## Статус
 
 - [x] День 1: скелет проекта, конфигурация, Docker, healthcheck
