@@ -30,6 +30,17 @@
               <p class="card-text small book-description">{{ row.item.description|truncatechars:220 }}</p>
             {% endif %}
             <p class="mb-1"><span class="badge text-bg-success">{{ row.explanation }}</span></p>
+            <div class="d-flex gap-2 flex-wrap mb-1">
+              {% if row.components.cf %}
+                <span class="badge text-bg-light border">CF {{ row.components.cf|floatformat:2 }}</span>
+              {% endif %}
+              {% if row.components.pagerank %}
+                <span class="badge text-bg-light border">PageRank {{ row.components.pagerank|floatformat:2 }}</span>
+              {% endif %}
+              {% if row.components.content %}
+                <span class="badge text-bg-light border">жанры {{ row.components.content|floatformat:2 }}</span>
+              {% endif %}
+            </div>
             <p class="text-secondary small mb-0">
               Скор: {{ row.score|floatformat:3 }} · метод: {{ row.method }}
             </p>
