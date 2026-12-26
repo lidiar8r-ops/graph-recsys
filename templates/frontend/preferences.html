@@ -14,6 +14,9 @@
       <input type="search" name="q" value="{{ query }}" class="form-control"
              placeholder="Поиск по названию, автору или жанру">
       <button class="btn btn-outline-secondary" type="submit">Найти</button>
+      {% if query %}
+        <a class="btn btn-outline-secondary" href="{% url 'frontend:preferences' %}">Сбросить</a>
+      {% endif %}
     </form>
 
     <div class="list-group">
@@ -28,9 +31,15 @@
               </div>
               <div class="mt-1">
                 {% for genre in row.item.genres.all %}
-                  <span class="badge text-bg-light border">{{ genre.name }}</span>
+                  <span class="badge text-bg-light border">{{ genre.display_name }}</span>
                 {% endfor %}
               </div>
+              {% if row.item.description %}
+                <p class="text-secondary small mb-1 mt-1">{{ row.item.description|truncatechars:140 }}</p>
+              {% endif %}
+              {% if row.rating %}
+                <span class="badge text-bg-success">ваша оценка: {{ row.rating }}</span>
+              {% endif %}
             </div>
             <form method="post" class="d-flex gap-2 align-items-center flex-shrink-0">
               {% csrf_token %}
