@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Статистика{% endblock %}
 
@@ -110,7 +111,7 @@
 {{ kinds_data|json_script:"kinds-data" }}
 {{ ratings_data|json_script:"ratings-data" }}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
 <script>
   const readData = (id) => JSON.parse(document.getElementById(id).textContent);
 

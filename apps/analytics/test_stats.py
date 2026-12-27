@@ -79,7 +79,7 @@ def test_stats_page_renders_chart_data():
     assert response.status_code == 200
     assert "Пикник на обочине" in content
     assert "popular-data" in content
-    assert "chart.js" in content
+    assert "chart.umd.min.js" in content
 
 
 @pytest.mark.django_db
