@@ -30,17 +30,24 @@ class InteractionSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
-        """Для оценки нужен балл 1–5; для просмотра и лайка балл не указывается."""
+        """Для оценки нужен балл 1–5; для просмотра и лайка балл не указывается.
+
+        Проверяется итоговое состояние записи, а не только переданные поля:
+        PATCH со сменой вида действия на «просмотр» без ``rating: null``
+        оставил бы у просмотра прежнюю оценку.
+        """
         kind = attrs.get("kind", getattr(self.instance, "kind", Interaction.Kind.VIEW))
+        rating = attrs.get("rating", getattr(self.instance, "rating", None))
         if kind == Interaction.Kind.RATING:
-            rating = attrs.get("rating", getattr(self.instance, "rating", None))
             if rating is None:
                 raise serializers.ValidationError(
                     {"rating": "Для типа «Оценка» укажите значение от 1 до 5."}
                 )
-        # Чтобы сменить тип с оценки на просмотр, отправьте rating: null.
-        elif "rating" in attrs and attrs["rating"] is not None:
+        elif rating is not None:
             raise serializers.ValidationError(
-                {"rating": "Оценка допустима только для типа «Оценка»."}
+                {
+                    "rating": "Оценка допустима только для типа «Оценка»; "
+                    "чтобы сменить тип на просмотр или лайк, отправьте rating: null."
+                }
             )
         return attrs

@@ -138,6 +138,26 @@ def test_patch_rating_and_delete_own(client_for, reader, item):
 
 
 @pytest.mark.django_db
+def test_patch_rating_to_view_needs_explicit_null(client_for, reader, item):
+    interaction = Interaction.objects.create(
+        user=reader, item=item, kind=Interaction.Kind.RATING, rating=5
+    )
+    client = client_for(reader)
+    url = f"/api/interactions/{interaction.id}/"
+
+    rejected = client.patch(url, {"kind": "view"}, format="json")
+    accepted = client.patch(url, {"kind": "view", "rating": None}, format="json")
+
+    assert rejected.status_code == 400
+    assert "rating" in rejected.data
+    assert accepted.status_code == 200
+    assert accepted.data["kind"] == "view"
+    assert accepted.data["rating"] is None
+    interaction.refresh_from_db()
+    assert interaction.rating is None
+
+
+@pytest.mark.django_db
 def test_filter_by_kind(client_for, reader, item):
     Interaction.objects.create(user=reader, item=item, kind=Interaction.Kind.VIEW)
     Interaction.objects.create(
