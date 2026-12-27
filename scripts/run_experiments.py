@@ -28,10 +28,8 @@ TMP = ROOT / "tmp"
 DB_MAIN = ROOT / "db.sqlite3"
 DB_COPY = TMP / "experiments.sqlite3"
 DATE = "2026-12-27"
-REPORT = DOCS / f"{DATE}-experiments.md"
-RAW = DOCS / f"{DATE}-experiments.json"
 
-SEED = 42
+DEFAULT_SEED = 42
 EVAL_USERS = 100
 EVAL_K = 10
 
@@ -123,11 +121,24 @@ PROJECTION_CODE = (
 EVALUATE_CODE = (
     "import json;"
     "from apps.recommender.evaluation import evaluate_methods;"
-    f"print(json.dumps(evaluate_methods(max_users={EVAL_USERS}, k={EVAL_K}, seed={SEED})))"
+    "print(json.dumps(evaluate_methods(max_users={users}, k={k}, seed={seed})))"
 )
 
 
-def run_config(config: dict) -> dict:
+def evaluate_code(seed: int) -> str:
+    return EVALUATE_CODE.format(users=EVAL_USERS, k=EVAL_K, seed=seed)
+
+
+def report_paths(seed: int) -> tuple[Path, Path]:
+    """Отчёт основного сета — без суффикса; контрольные seed — с суффиксом."""
+    suffix = "" if seed == DEFAULT_SEED else f"-seed{seed}"
+    return (
+        DOCS / f"{DATE}-experiments{suffix}.md",
+        DOCS / f"{DATE}-experiments{suffix}.json",
+    )
+
+
+def run_config(config: dict, seed: int) -> dict:
     name = config["name"]
     users = config["users"]
     actions = config["actions"]
@@ -143,7 +154,7 @@ def run_config(config: dict) -> dict:
             "--max-interactions",
             str(actions),
             "--seed",
-            str(SEED),
+            str(seed),
             "--reset",
         ]
     )
@@ -155,7 +166,7 @@ def run_config(config: dict) -> dict:
 
     print(f"[{name}] evaluate на {EVAL_USERS} читателях", flush=True)
     started = time.perf_counter()
-    metrics = json_from_shell(EVALUATE_CODE)
+    metrics = json_from_shell(evaluate_code(seed))
     evaluate_seconds = time.perf_counter() - started
 
     row = {
@@ -163,7 +174,7 @@ def run_config(config: dict) -> dict:
         "users": users,
         "actions_per_user": actions,
         "target_interactions": users * actions,
-        "seed": SEED,
+        "seed": seed,
         "actual": snapshot,
         "graph": projection,
         "seed_seconds": round(seed_seconds, 2),
@@ -182,11 +193,12 @@ def pct(value: float) -> str:
     return f"{value * 100:.0f}%"
 
 
-def write_report(rows: list[dict]) -> None:
+def write_report(rows: list[dict], seed: int) -> None:
+    report, raw = report_paths(seed)
     lines = [
         "# Эксперименты: объёмы данных, качество и время",
         "",
-        f"Сгенерировано `scripts/run_experiments.py`, seed {SEED}, "
+        f"Сгенерировано `scripts/run_experiments.py`, seed {seed}, "
         f"оценка leave-one-out на {EVAL_USERS} читателях, k = {EVAL_K}.",
         "Запуск — SQLite и кэш в памяти, локальный ноутбук; каталог 6156 книг.",
         "Прогон идёт на копии `db.sqlite3` (`tmp/experiments.sqlite3`), "
@@ -284,11 +296,11 @@ def write_report(rows: list[dict]) -> None:
         "python scripts/run_experiments.py",
         "```",
         "",
-        "Сырые результаты — `docs/" + RAW.name + "`. Прогон идёт на копии базы: "
+        "Сырые результаты — `docs/" + raw.name + "`. Прогон идёт на копии базы: "
         "смотровые демо-данные в `db.sqlite3` не изменяются.",
     ]
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    RAW.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    raw.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -298,6 +310,7 @@ def main() -> None:
         nargs="*",
         help="Имена конфигураций, например: 300x50 500x70",
     )
+    parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Seed генератора")
     options = parser.parse_args()
 
     selected = CONFIGS
@@ -307,9 +320,9 @@ def main() -> None:
         if not selected:
             raise SystemExit(f"Неизвестные конфигурации: {', '.join(sorted(wanted))}")
 
-    rows = [run_config(config) for config in selected]
-    write_report(rows)
-    print(f"Отчёт: {REPORT}", flush=True)
+    rows = [run_config(config, options.seed) for config in selected]
+    write_report(rows, options.seed)
+    print(f"Отчёт: {report_paths(options.seed)[0]}", flush=True)
 
 
 def setup() -> None:
