@@ -2,34 +2,51 @@
 
 from __future__ import annotations
 
-import hashlib
-
 import networkx as nx
 from django.core.cache import cache
 
 from apps.catalog.models import Item
 
-from .graph import ITEM_NODE, USER_NODE, get_graph, graph_signature, item_node, user_node
+from .graph import ITEM_NODE, USER_NODE, get_graph, item_node, user_node
 from .hybrid import VALID_METHODS, recommend
 from .popularity import top_popular
 
-__all__ = ["VALID_METHODS", "recommendation_cache_key", "recommendations_for_user"]
+__all__ = [
+    "VALID_METHODS",
+    "bump_recommendation_cache_version",
+    "recommendation_cache_key",
+    "recommendations_for_user",
+]
 
 RECOMMENDATION_CACHE_TTL = 60 * 60
 RECOMMENDATION_CACHE_PREFIX = "recommender:recommendations:v1"
+RECOMMENDATION_VERSION_KEY = "recommender:recommendations:version"
+
+
+def recommendation_cache_version() -> int:
+    """Текущая версия кэша выдачи (0 — версии ещё нет)."""
+    version = cache.get(RECOMMENDATION_VERSION_KEY)
+    return int(version) if version is not None else 0
+
+
+def bump_recommendation_cache_version() -> None:
+    """Поднять версию кэша выдачи после изменения взаимодействий."""
+    try:
+        cache.incr(RECOMMENDATION_VERSION_KEY)
+    except ValueError:
+        cache.set(RECOMMENDATION_VERSION_KEY, 1, None)
 
 
 def recommendation_cache_key(user_id: int, limit: int, method: str) -> str:
     """Ключ кэша выдачи.
 
-    Сигнатура состояния взаимодействий в ключе — это и есть инвалидация:
-    после нового действия ключ меняется, а старые записи истекают по TTL.
-    Сигнатура хешируется: ключ остаётся коротким и без пробелов, пригодным
-    для любого бэкенда кэша.
+    Версия в ключе — это и есть инвалидация: сигналы после сохранения или
+    удаления действия увеличивают версию, а старые записи истекают по TTL.
+    Версия меняется и при правке записи (например, замена книги), когда
+    сводные счётчики по таблице остаются прежними.
     """
-    signature = graph_signature().encode("utf-8")
-    digest = hashlib.sha1(signature).hexdigest()[:16]
-    return f"{RECOMMENDATION_CACHE_PREFIX}:{user_id}:{method}:{limit}:{digest}"
+    version = recommendation_cache_version()
+    return f"{RECOMMENDATION_CACHE_PREFIX}:{user_id}:{method}:{limit}:{version}"
 
 
 def _profile_item_ids(graph: nx.Graph, user_id: int) -> set[int]:

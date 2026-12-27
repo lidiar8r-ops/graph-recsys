@@ -59,6 +59,52 @@ def test_new_interaction_invalidates_recommendations(monkeypatch, reader, book):
 
 
 @pytest.mark.django_db
+def test_item_change_invalidates_recommendations(monkeypatch, reader, book):
+    """Замена книги у действия тоже сбрасывает кэш — агрегаты при этом не меняются."""
+    second = Item.objects.create(title="Трудно быть богом")
+    interaction = Interaction.objects.create(
+        user=reader, item=book, kind=Interaction.Kind.RATING, rating=5
+    )
+    calls = counting_builder(monkeypatch)
+
+    services.recommendations_for_user(reader)
+    interaction.item = second
+    interaction.save(update_fields=["item"])
+    services.recommendations_for_user(reader)
+
+    assert calls["count"] == 2
+
+
+@pytest.mark.django_db
+def test_cached_results_match_uncached_after_item_change(reader):
+    first = Item.objects.create(title="Пикник на обочине")
+    second = Item.objects.create(title="Трудно быть богом")
+    third = Item.objects.create(title="Отель")
+    other = User.objects.create_user(username="other", password="pass-2")
+    interaction = Interaction.objects.create(
+        user=reader, item=first, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=first, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=second, kind=Interaction.Kind.RATING, rating=4
+    )
+    Interaction.objects.create(
+        user=other, item=third, kind=Interaction.Kind.RATING, rating=4
+    )
+
+    services.recommendations_for_user(reader)
+    interaction.item = second
+    interaction.save(update_fields=["item"])
+
+    cached = services.recommendations_for_user(reader)
+    fresh = services.recommendations_for_user(reader, use_cache=False)
+
+    assert [row["item"].id for row in cached] == [row["item"].id for row in fresh]
+
+
+@pytest.mark.django_db
 def test_use_cache_false_bypasses_cache(monkeypatch, reader):
     calls = counting_builder(monkeypatch)
 
