@@ -99,6 +99,13 @@ def _single_method_rows(
     name: str,
     exclude: frozenset[int] = frozenset(),
 ) -> list[dict]:
+    """Топ-``limit`` по одному методу без книг из ``exclude``.
+
+    Знакомые книги отсекаются до отсечения пула: иначе они занимают места
+    в top-``pool`` и выдача получается короче запрошенной.
+    """
+    if exclude:
+        scores = {item_id: score for item_id, score in scores.items() if item_id not in exclude}
     normalized = _min_max(_top(scores, pool))
     rows = [
         {
@@ -107,7 +114,6 @@ def _single_method_rows(
             "components": {name: round(score, 4)},
         }
         for item_id, score in normalized.items()
-        if item_id not in exclude
     ]
     rows.sort(key=lambda row: (-row["score"], row["item_id"]))
     return rows[:limit]
@@ -152,7 +158,7 @@ def recommend(
     if method == "pagerank":
         return _single_method_rows(
             pr_scores,
-            limit=limit + len(exclude),
+            limit=limit,
             pool=candidate_pool,
             name="pagerank",
             exclude=exclude,
