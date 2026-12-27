@@ -90,9 +90,11 @@ h1, h2, .display-5, .display-6 {
   justify-content: center;
   align-items: flex-start;
   padding: clamp(1.5rem, 4vw, 3rem);
-  max-width: 46rem;
+  max-width: 42rem;
 }
 .hero-night .hero-content > * { position: relative; z-index: 3; }
+/* Абзац не заходит на книгу в правой части иллюстрации. */
+.hero-night .hero-content .lead { max-width: 33rem; }
 
 .hero-night .star {
   position: absolute;
