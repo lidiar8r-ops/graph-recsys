@@ -12,7 +12,13 @@
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark navbar-night mb-4">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'frontend:home' %}">Книжное созвездие</a>
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'frontend:home' %}">
+      <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M32 9 L36.4 27.6 L55 32 L36.4 36.4 L32 55 L27.6 36.4 L9 32 L27.6 27.6 Z"
+              fill="#97c6eb"/>
+      </svg>
+      Книжное созвездие
+    </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#navbarNav" aria-controls="navbarNav"
             aria-expanded="false" aria-label="Меню">
