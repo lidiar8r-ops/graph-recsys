@@ -57,6 +57,8 @@ h1, h2, .display-5, .display-6 {
 .hero-night {
   position: relative;
   overflow: hidden;
+  /* Высота — 80% от пропорций картинки: 16:9 → 20:9, кадрируем по вертикали. */
+  aspect-ratio: 20 / 9;
   color: #f6f7ff;
   background: radial-gradient(900px 500px at 72% 30%, #13345f, var(--night) 70%);
 }
@@ -65,7 +67,9 @@ h1, h2, .display-5, .display-6 {
 .hero-night .hero-art {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 .hero-night .hero-shade {
   position: absolute;
@@ -112,6 +116,7 @@ h1, h2, .display-5, .display-6 {
 }
 
 @media (max-width: 767px) {
+  .hero-night { aspect-ratio: auto; }
   .hero-night .hero-art { display: none; }
   .hero-night .hero-content { position: static; padding: 1.75rem; }
   .hero-night .star { display: none; }
