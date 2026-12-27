@@ -23,7 +23,7 @@
       {% for row in rows %}
         <div class="list-group-item">
           <div class="d-flex justify-content-between align-items-start gap-3">
-            <div class="thumb" style="--hue: {{ row.item.cover_hue }}" aria-hidden="true"></div>
+            <div class="thumb thumb-{{ row.item.cover_palette }}" aria-hidden="true"></div>
             <div class="flex-grow-1">
               <div class="fw-semibold">{{ row.item.title }}</div>
               <div class="text-muted small">

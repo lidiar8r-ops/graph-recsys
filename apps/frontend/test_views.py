@@ -38,6 +38,40 @@ def test_home_shows_landing_for_anonymous():
 
 
 @pytest.mark.django_db
+def test_home_popular_books_skip_compilations():
+    other = User.objects.create_user(username="other", password="pass-2")
+    book = Item.objects.create(title="Обычная книга")
+    collection = Item.objects.create(title="Сборник. Компиляция. Книги 1-5")
+    Interaction.objects.create(
+        user=other, item=collection, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(user=other, item=book, kind=Interaction.Kind.VIEW)
+
+    content = Client().get("/").content.decode()
+
+    assert "Обычная книга" in content
+    assert "Компиляция" not in content
+
+
+@pytest.mark.django_db
+def test_preferences_hides_compilations(client, reader):
+    client.force_login(reader)
+    book = Item.objects.create(title="Обычная книга")
+    collection = Item.objects.create(title="Сборник. Компиляция. Книги 1-5")
+    Interaction.objects.create(
+        user=reader, item=book, kind=Interaction.Kind.RATING, rating=4
+    )
+    Interaction.objects.create(
+        user=reader, item=collection, kind=Interaction.Kind.RATING, rating=5
+    )
+
+    content = client.get("/preferences/").content.decode()
+
+    assert "Обычная книга" in content
+    assert "Компиляция" not in content
+
+
+@pytest.mark.django_db
 def test_home_redirects_authenticated(client, reader):
     client.force_login(reader)
 

@@ -11,7 +11,9 @@ from django.views.generic import CreateView
 
 from apps.catalog.models import Item
 from apps.catalog.search import filter_items_by_text
+from apps.catalog.titles import is_compilation
 from apps.interactions.models import Interaction
+from apps.recommender.popularity import top_popular
 from apps.recommender.services import VALID_METHODS, recommendations_for_user
 
 RATING_VALUES = [5, 4, 3, 2, 1]
@@ -23,11 +25,28 @@ METHOD_LABELS = [
 ]
 
 
+def _popular_books(limit: int = 6) -> list[Item]:
+    """Популярные книги для гостевой главной — без компиляций."""
+    rows = top_popular(limit=limit * 6)
+    items = Item.objects.prefetch_related("authors", "genres").in_bulk(
+        {row["item_id"] for row in rows}
+    )
+    books: list[Item] = []
+    for row in rows:
+        item = items.get(row["item_id"])
+        if item is None or is_compilation(item.title):
+            continue
+        books.append(item)
+        if len(books) >= limit:
+            break
+    return books
+
+
 def home(request):
-    """Главная: гостям — описание сервиса, авторизованным — предпочтения."""
+    """Главная: гостям — описание сервиса и популярные книги."""
     if request.user.is_authenticated:
         return redirect("frontend:preferences")
-    return render(request, "frontend/home.html")
+    return render(request, "frontend/home.html", {"popular_books": _popular_books()})
 
 
 class SignUpView(CreateView):
@@ -40,26 +59,35 @@ class SignUpView(CreateView):
 
 @login_required
 def preferences(request):
-    """Каталог с оценкой книг и список своих оценок."""
+    """Каталог с оценкой книг и список своих оценок.
+
+    Сборники-компиляции скрыты отовсюду в интерфейсе: оценивать и видеть
+    в списке стоит конкретные книги, а не полки. В данных записи не меняются.
+    """
     query = request.GET.get("q", "").strip()
 
     if request.method == "POST":
         return _rate_item(request, query)
 
-    items = filter_items_by_text(
+    catalog = filter_items_by_text(
         Item.objects.prefetch_related("authors", "genres"), query
-    )[:30]
+    )
+    items = [item for item in catalog[:60] if not is_compilation(item.title)][:30]
 
     ratings = dict(
         Interaction.objects.filter(user=request.user, kind=Interaction.Kind.RATING)
         .values_list("item_id", "rating")
     )
     rows = [{"item": item, "rating": ratings.get(item.id)} for item in items]
-    my_ratings = (
-        Interaction.objects.filter(user=request.user, kind=Interaction.Kind.RATING)
+    my_ratings = [
+        interaction
+        for interaction in Interaction.objects.filter(
+            user=request.user, kind=Interaction.Kind.RATING
+        )
         .select_related("item")
-        .order_by("-created_at")[:20]
-    )
+        .order_by("-created_at")[:40]
+        if not is_compilation(interaction.item.title)
+    ][:20]
     return render(
         request,
         "frontend/preferences.html",

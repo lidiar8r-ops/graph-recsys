@@ -15,8 +15,9 @@
   </form>
 </div>
 <p class="text-soft small mb-4">
-  CF — коллаборативная фильтрация (похожие читатели) · PageRank — важность в графе
-  · жанры — контентный сигнал. Число — вклад компонента от 0 до 1.
+  Показано книг: {{ results|length }} — по убыванию скора, сборники-компиляции
+  скрыты. CF — коллаборативная фильтрация (похожие читатели) · PageRank —
+  важность в графе · жанры — контентный сигнал. Число — вклад компонента от 0 до 1.
 </p>
 
 {% if results %}
@@ -24,7 +25,7 @@
     {% for row in results %}
       <div class="col-xl-3 col-md-6">
         <article class="card h-100 card-hover border-0 shadow-sm">
-          <div class="cover" style="--hue: {{ row.item.cover_hue }}"
+          <div class="cover cover-{{ row.item.cover_palette }}"
                aria-hidden="true" title="{{ row.item.title }}">
             <span class="cover-title">{{ row.item.title }}</span>
             <span class="cover-authors">{% for author in row.item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if row.item.year %} · {{ row.item.year }}{% endif %}</span>

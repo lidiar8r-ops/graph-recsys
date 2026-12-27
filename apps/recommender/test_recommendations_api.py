@@ -82,6 +82,44 @@ def test_recommendations_exclude_own_items_and_explain(reader, other, books):
 
 
 @pytest.mark.django_db
+def test_compilations_are_hidden_from_recommendations(reader, other, books):
+    collection = Item.objects.create(title="Фантастика 2026-63. Компиляция. Книги 1-18")
+    Interaction.objects.create(
+        user=reader, item=books["Alpha"], kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=books["Alpha"], kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=books["Beta"], kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(
+        user=other, item=collection, kind=Interaction.Kind.RATING, rating=5
+    )
+
+    response = auth_client(reader).get(URL, {"limit": 5})
+
+    titles = [row["item"]["title"] for row in response.data["results"]]
+    assert "Beta" in titles
+    assert all("Компиляция" not in title for title in titles)
+
+
+@pytest.mark.django_db
+def test_compilations_are_hidden_in_cold_start(reader, other, books):
+    collection = Item.objects.create(title="Фантастика 2026-63. Компиляция. Книги 1-18")
+    Interaction.objects.create(
+        user=other, item=collection, kind=Interaction.Kind.RATING, rating=5
+    )
+    Interaction.objects.create(user=other, item=books["Gamma"], kind=Interaction.Kind.VIEW)
+
+    response = auth_client(reader).get(URL)
+
+    titles = [row["item"]["title"] for row in response.data["results"]]
+    assert "Gamma" in titles
+    assert all("Компиляция" not in title for title in titles)
+
+
+@pytest.mark.django_db
 def test_method_switch_and_validation(reader, other, books):
     Interaction.objects.create(
         user=reader, item=books["Alpha"], kind=Interaction.Kind.RATING, rating=5

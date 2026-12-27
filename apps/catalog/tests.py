@@ -4,6 +4,7 @@ import pytest
 from django.db import IntegrityError
 
 from apps.catalog.models import Author, Genre, Item
+from apps.catalog.titles import is_compilation
 
 
 @pytest.mark.django_db
@@ -24,13 +25,20 @@ def test_item_relations_and_str():
 
 
 @pytest.mark.django_db
-def test_cover_hue_is_stable_and_in_range():
+def test_cover_palette_is_stable_and_in_range():
+    genre = Genre.objects.create(name="Фантастика")
     first = Item.objects.create(title="Книга A")
-    second = Item.objects.create(title="Книга B")
+    first.genres.add(genre)
 
-    assert 0 <= first.cover_hue < 360
-    assert first.cover_hue == Item.objects.get(pk=first.pk).cover_hue
-    assert first.cover_hue != second.cover_hue
+    assert 0 <= first.cover_palette < 8
+    assert first.cover_palette == Item.objects.get(pk=first.pk).cover_palette
+    assert Item.objects.create(title="Книга B").cover_palette < 8
+
+
+def test_is_compilation_detects_collections():
+    assert is_compilation("Фантастика 2026-63. Компиляция. Книги 1-18")
+    assert is_compilation("КОМПИЛЯЦИЯ. Книги 1-27")
+    assert not is_compilation("Печать Змеи")
 
 
 @pytest.mark.django_db(transaction=True)

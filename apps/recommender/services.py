@@ -6,6 +6,7 @@ import networkx as nx
 from django.core.cache import cache
 
 from apps.catalog.models import Item
+from apps.catalog.titles import is_compilation
 
 from .graph import ITEM_NODE, USER_NODE, get_graph, item_node, user_node
 from .hybrid import VALID_METHODS, recommend
@@ -95,26 +96,36 @@ def _profile_genre_ids(profile_items: set[int]) -> set[int]:
 def _shared_genre(item: Item, profile_genres: set[int]) -> str | None:
     for genre in item.genres.all():
         if genre.id in profile_genres:
-            return genre.name
+            return genre.display_name
     return None
 
 
 def _popular_results(*, limit: int, profile_items: set[int]) -> list[dict]:
-    rows = top_popular(limit=limit + len(profile_items))
-    rows = [row for row in rows if row["item_id"] not in profile_items][:limit]
+    """Популярные книги, которых читатель ещё не касался.
+
+    Компиляции пропускаются: рекомендация должна вести к книге, а не к сборнику.
+    """
+    rows = top_popular(limit=limit + len(profile_items) + 50)
+    rows = [row for row in rows if row["item_id"] not in profile_items]
     items = _items_by_id({row["item_id"] for row in rows})
-    return [
-        {
-            "item": items[row["item_id"]],
-            "score": row["score"],
-            "method": "popular",
-            "explanation": "Популярно у читателей",
-            "source_item": None,
-            "components": {},
-        }
-        for row in rows
-        if row["item_id"] in items
-    ]
+    results = []
+    for row in rows:
+        item = items.get(row["item_id"])
+        if item is None or is_compilation(item.title):
+            continue
+        results.append(
+            {
+                "item": item,
+                "score": row["score"],
+                "method": "popular",
+                "explanation": "Популярно у читателей",
+                "source_item": None,
+                "components": {},
+            }
+        )
+        if len(results) >= limit:
+            break
+    return results
 
 
 def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
@@ -130,10 +141,12 @@ def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
     if method == "popular" or not profile_items:
         return _popular_results(limit=limit, profile_items=profile_items)
 
+    # Запас на компиляции: их отсеиваем ниже, а выдача должна остаться длиной limit.
+    wanted = limit + 40
     scored = recommend(
-        user.id, limit=limit, method=method, graph=graph, exclude=profile_items
+        user.id, limit=wanted, method=method, graph=graph, exclude=profile_items
     )
-    scored = [row for row in scored if row["item_id"] not in profile_items][:limit]
+    scored = [row for row in scored if row["item_id"] not in profile_items][:wanted]
     if not scored:
         return _popular_results(limit=limit, profile_items=profile_items)
 
@@ -151,11 +164,14 @@ def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
     results = []
     for row in scored:
         item = items.get(row["item_id"])
-        if item is None:
+        if item is None or is_compilation(item.title):
             continue
 
         source_id = sources[row["item_id"]]
         source_item = items.get(source_id) if source_id is not None else None
+        if source_item is not None and is_compilation(source_item.title):
+            # Профиль может содержать компиляцию — не показываем её как источник.
+            source_item = None
         if source_item is not None:
             explanation = f"Похоже на «{source_item.title}»"
         else:
@@ -174,6 +190,8 @@ def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
                 "components": row["components"],
             }
         )
+        if len(results) >= limit:
+            break
     return results
 
 

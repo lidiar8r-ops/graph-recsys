@@ -6,9 +6,15 @@
 уникальным индексом.
 """
 
+from __future__ import annotations
+
+import zlib
+
 from django.db import models
 
 from apps.catalog.genres import display_genre
+
+COVER_PALETTE_SIZE = 8
 
 
 class Author(models.Model):
@@ -85,10 +91,14 @@ class Item(models.Model):
         return self.title
 
     @property
-    def cover_hue(self) -> int:
-        """Стабильный оттенок обложки-шаблона (0–359), зависит только от id.
+    def cover_palette(self) -> int:
+        """Индекс палитры обложки-шаблона (0–7).
 
-        Палитра задаётся в CSS; книга без файла обложки получает свой цвет,
-        который не меняется между запросами и процессами.
+        Цвет выбирается по первому жанру, чтобы книги одного жанра были
+        в одном тоне; crc32 одинаков во всех процессах, поэтому обложка
+        не «перекрашивается» между запросами. У книг без жанра — по id.
         """
-        return ((self.id or 0) * 47) % 360
+        genres = list(self.genres.all())
+        genre = genres[0].name if genres else ""
+        seed = f"{genre}:{self.id}"
+        return zlib.crc32(seed.encode("utf-8")) % COVER_PALETTE_SIZE

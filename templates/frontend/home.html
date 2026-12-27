@@ -1,36 +1,57 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Книжное созвездие{% endblock %}
 
 {% block content %}
-<section class="hero-night rounded-4 p-4 p-md-5 mb-4">
-  <span class="star" style="left:62%; top:22%; animation-delay:.1s"></span>
-  <span class="star is-bright" style="left:71%; top:38%; animation-delay:.9s"></span>
-  <span class="star" style="left:78%; top:18%; animation-delay:1.7s"></span>
-  <span class="star" style="left:84%; top:30%; animation-delay:.4s"></span>
-  <span class="star is-bright" style="left:88%; top:14%; animation-delay:1.2s"></span>
-  <span class="star" style="left:66%; top:56%; animation-delay:2.1s"></span>
-  <span class="star" style="left:74%; top:68%; animation-delay:.7s"></span>
-  <span class="star" style="left:82%; top:60%; animation-delay:1.5s"></span>
-  <span class="star" style="left:90%; top:48%; animation-delay:2.6s"></span>
-  <span class="star" style="left:93%; top:72%; animation-delay:.2s"></span>
+<section class="hero-night rounded-4 mb-4">
+  <img class="hero-art" src="{% static 'img/hero-night.jpg' %}"
+       width="1672" height="941"
+       alt="Раскрытая книга на столе, над которой загорается созвездие">
+  <div class="hero-shade"></div>
+  <span class="star" style="left:62.9%; top:41.1%; animation-delay:0s"></span>
+  <span class="star" style="left:67.3%; top:35.9%; animation-delay:.42s"></span>
+  <span class="star" style="left:72.0%; top:39.6%; animation-delay:.84s"></span>
+  <span class="star" style="left:74.1%; top:31.2%; animation-delay:1.26s"></span>
+  <span class="star is-bright" style="left:80.8%; top:27.5%; animation-delay:1.68s"></span>
+  <span class="star is-bright" style="left:85.3%; top:19.7%; animation-delay:2.1s"></span>
 
-  <div class="col-lg-8 position-relative">
+  <div class="hero-content">
     <p class="small text-uppercase mb-2" style="letter-spacing:.16em; color: var(--accent)">
       Система рекомендаций
     </p>
     <h1 class="display-5 fw-bold mb-3">Книжное созвездие</h1>
-    <p class="lead mb-4" style="max-width: 38rem">
-      Как найти следующую книгу среди тысяч других? Граф читательских связей,
-      три алгоритма рекомендаций и понятное объяснение к каждой книге.
+    <p class="lead mb-4">
+      Как найти следующую книгу среди тысяч других? Три сигнала —
+      k-Nearest Neighbors, PageRank и жанровое сходство — объединяются
+      в гибридную рекомендацию с понятным объяснением.
     </p>
-    <a class="btn btn-accent btn-lg me-2" href="{% url 'login' %}">Войти</a>
-    <a class="btn btn-outline-light btn-lg" href="{% url 'frontend:signup' %}">Зарегистрироваться</a>
+    <div>
+      <a class="btn btn-accent btn-lg me-2" href="{% url 'login' %}">Войти</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'frontend:signup' %}">Зарегистрироваться</a>
+    </div>
   </div>
-
-  <button id="twinkle-toggle" class="btn btn-sm btn-ghost position-absolute bottom-0 end-0 m-3"
-          type="button">Остановить мерцание</button>
 </section>
+
+{% if popular_books %}
+<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-baseline mb-3">
+    <h2 class="h4 mb-0">Популярные книги</h2>
+    <a class="small" href="{% url 'analytics:stats' %}">Вся статистика</a>
+  </div>
+  <div class="row g-3">
+    {% for item in popular_books %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="cover cover-{{ item.cover_palette }}"
+             aria-hidden="true" title="{{ item.title }}">
+          <span class="cover-title">{{ item.title }}</span>
+          <span class="cover-authors">{% for author in item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if item.year %} · {{ item.year }}{% endif %}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <h2 class="h4 mb-3">Как это работает</h2>
 
@@ -42,7 +63,7 @@
         <h3 class="h5">Связи между читателями</h3>
         <p class="text-soft mb-0">
           k-Nearest Neighbors находит похожих читателей, PageRank — связанное
-          с прочитанным, а гибрид объединяет сигналы.
+          с прочитанным, жанровое сходство дополняет картину.
         </p>
       </div>
     </div>
@@ -54,7 +75,7 @@
         <h3 class="h5">Понятные объяснения</h3>
         <p class="text-soft mb-0">
           У каждой книги видно, почему она предложена: «похоже на …» и вклад
-          каждого алгоритма.
+          каждого сигнала в итоговый скор.
         </p>
       </div>
     </div>
@@ -77,20 +98,4 @@
   Уже есть аккаунт читателя? <a href="{% url 'login' %}">Войдите</a>.
   Посмотреть статистику можно <a href="{% url 'analytics:stats' %}">без входа</a>.
 </p>
-
-<script>
-  (() => {
-    const hero = document.querySelector(".hero-night");
-    const button = document.getElementById("twinkle-toggle");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    function setMotion(on) {
-      hero.classList.toggle("still", !on);
-      button.textContent = on ? "Остановить мерцание" : "Включить мерцание";
-    }
-
-    setMotion(!reduced.matches);
-    button.addEventListener("click", () => setMotion(hero.classList.contains("still")));
-  })();
-</script>
 {% endblock %}
