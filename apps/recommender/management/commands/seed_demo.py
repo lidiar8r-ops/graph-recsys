@@ -100,7 +100,13 @@ class Command(BaseCommand):
                     else []
                 )
                 used: set[tuple[int, str]] = set()
-                for _ in range(rng.randint(min_count, max_count)):
+                target = rng.randint(min_count, max_count)
+                attempts = 0
+                # Повторы пары «книга — вид действия» отбрасываются, поэтому
+                # делаем запас попыток: иначе маленькие любимые жанры дают
+                # заметно меньше действий, чем запрошено.
+                while len(used) < target and attempts < target * 10:
+                    attempts += 1
                     item_id = self._sample_item(rng, liked_genres, genre_items, all_items)
                     kind = rng.choices(
                         [

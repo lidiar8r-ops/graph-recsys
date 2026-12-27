@@ -49,6 +49,14 @@ def test_seed_demo_creates_users_and_interactions(catalog):
 
 
 @pytest.mark.django_db
+def test_seed_demo_reaches_requested_interactions(catalog):
+    """Повторы пар «книга — вид действия» добираются, а не теряются."""
+    call_command("seed_demo", users=1, seed=5, min_interactions=20, max_interactions=20)
+
+    assert Interaction.objects.count() == 20
+
+
+@pytest.mark.django_db
 def test_seed_demo_without_reset_refuses_existing_users(catalog):
     call_command("seed_demo", users=1, seed=1)
 
