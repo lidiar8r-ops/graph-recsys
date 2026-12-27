@@ -22,7 +22,7 @@ from .hybrid import recommend
 from .knn import user_profiles
 
 POSITIVE_RATING = 4
-METHODS = ("random", "popularity", "knn", "pagerank", "hybrid")
+METHODS = ("random", "popularity", "knn", "pagerank", "content", "hybrid")
 
 
 def hit_at_k(rank: int | None, k: int) -> int:
@@ -104,6 +104,7 @@ def _method_ids(
         "popularity": _top_ids(popular, candidates, limit),
         "knn": ids("knn"),
         "pagerank": ids("pagerank"),
+        "content": ids("content"),
         "hybrid": ids("hybrid"),
     }
 

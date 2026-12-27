@@ -21,7 +21,7 @@ from .pagerank import build_item_graph, personalized_pagerank
 
 DEFAULT_WEIGHTS = {"cf": 0.5, "pagerank": 0.3, "content": 0.2}
 
-VALID_METHODS = {"hybrid", "knn", "pagerank", "popular"}
+VALID_METHODS = {"hybrid", "knn", "pagerank", "content", "popular"}
 
 
 def _min_max(scores: dict[int, float]) -> dict[int, float]:
@@ -136,10 +136,11 @@ def recommend(
 ) -> list[dict]:
     """Рекомендации для пользователя.
 
-    ``method`` — ``hybrid`` (по умолчанию), ``knn`` или ``pagerank``;
-    ``popular`` обрабатывается в сервисе. ``exclude`` — книги, которые нельзя
-    рекомендовать (обычно уже прочитанные): исключаются во всех методах.
-    Возвращает список словарей ``item_id``, ``score`` и ``components``.
+    ``method`` — ``hybrid`` (по умолчанию), ``knn``, ``pagerank`` или
+    ``content`` (только жанровое сходство); ``popular`` обрабатывается
+    в сервисе. ``exclude`` — книги, которые нельзя рекомендовать (обычно
+    уже прочитанные): исключаются во всех методах. Возвращает список
+    словарей ``item_id``, ``score`` и ``components``.
     """
     if limit <= 0:
         return []
@@ -148,6 +149,12 @@ def recommend(
     profiles = profiles if profiles is not None else user_profiles(graph)
     if not profiles.get(user_id):
         return []
+
+    if method == "content":
+        content = content_scores(profiles[user_id])
+        return _single_method_rows(
+            content, limit=limit, pool=candidate_pool, name="content", exclude=exclude
+        )
 
     cf_scores = knn_scores(user_id, graph=graph, profiles=profiles, neighbors=neighbors)
 

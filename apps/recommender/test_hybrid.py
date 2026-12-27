@@ -46,6 +46,33 @@ def test_pagerank_keeps_requested_limit_with_wide_profile():
 
 
 @pytest.mark.django_db
+def test_content_method_returns_favourite_genre_books():
+    fantasy = Genre.objects.create(name="Фантастика")
+    detective = Genre.objects.create(name="Детектив")
+    liked = Item.objects.create(title="Аэлита")
+    similar = Item.objects.create(title="Туманность Андромеды")
+    other = Item.objects.create(title="Убийство в доме викария")
+    liked.genres.add(fantasy)
+    similar.genres.add(fantasy)
+    other.genres.add(detective)
+
+    graph = nx.Graph()
+    graph.add_edge(("user", 1), ("item", liked.id), weight=5.0)
+    profiles = {1: {liked.id: 5.0}}
+
+    rows = recommend(
+        1,
+        limit=5,
+        method="content",
+        graph=graph,
+        profiles=profiles,
+        exclude={liked.id},
+    )
+
+    assert [row["item_id"] for row in rows] == [similar.id]
+
+
+@pytest.mark.django_db
 def test_genre_weights_follow_profile_only():
     fantasy = Genre.objects.create(name="Фантастика")
     detective = Genre.objects.create(name="Детектив")

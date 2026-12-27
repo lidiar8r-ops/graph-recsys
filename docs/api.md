@@ -39,7 +39,7 @@ curl "http://localhost:8000/api/items/?search=Пикник&genres=sf_humor"
 | Параметр | Значение |
 |---|---|
 | `limit` | 1–50, по умолчанию 10 |
-| `method` | `hybrid` (по умолчанию), `knn`, `pagerank`, `popular` |
+| `method` | `hybrid` (по умолчанию), `knn`, `pagerank`, `content`, `popular` |
 
 Пример ответа:
 

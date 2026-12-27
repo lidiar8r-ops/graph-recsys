@@ -169,8 +169,10 @@ def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
 
         source_id = sources[row["item_id"]]
         source_item = items.get(source_id) if source_id is not None else None
-        if source_item is not None and is_compilation(source_item.title):
-            # Профиль может содержать компиляцию — не показываем её как источник.
+        if method == "content" or (
+            source_item is not None and is_compilation(source_item.title)
+        ):
+            # Жанровый метод объясняется жанром; компиляция источником не годится.
             source_item = None
         if source_item is not None:
             explanation = f"Похоже на «{source_item.title}»"

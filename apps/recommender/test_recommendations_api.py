@@ -134,6 +134,7 @@ def test_method_switch_and_validation(reader, other, books):
 
     assert client.get(URL, {"method": "knn"}).status_code == 200
     assert client.get(URL, {"method": "pagerank"}).status_code == 200
+    assert client.get(URL, {"method": "content"}).status_code == 200
     assert client.get(URL, {"method": "popular"}).status_code == 200
     assert client.get(URL, {"method": "unknown"}).status_code == 400
     assert client.get(URL, {"limit": 0}).status_code == 400
