@@ -12,15 +12,12 @@ CF находит книги, популярные у похожих польз�
 from __future__ import annotations
 
 import networkx as nx
-from django.db.models import Sum
 
 from apps.catalog.models import Item
-from apps.interactions.models import Interaction
 
 from .graph import get_graph
 from .knn import knn_scores, user_profiles
 from .pagerank import build_item_graph, personalized_pagerank
-from .popularity import interaction_weight_expr
 
 DEFAULT_WEIGHTS = {"cf": 0.5, "pagerank": 0.3, "content": 0.2}
 
@@ -51,28 +48,34 @@ def _top(scores: dict[int, float], limit: int) -> dict[int, float]:
     return dict(ranked)
 
 
-def user_genre_weights(user_id: int) -> dict[int, float]:
-    """Суммарный вес действий пользователя по жанрам его книг."""
-    rows = (
-        Interaction.objects.filter(user_id=user_id, item__genres__isnull=False)
-        .values("item__genres")
-        .annotate(weight=Sum(interaction_weight_expr()))
-    )
-    return {
-        row["item__genres"]: float(row["weight"])
-        for row in rows
-        if row["item__genres"] is not None
-    }
+def user_genre_weights(profile: dict[int, float]) -> dict[int, float]:
+    """Суммарный вес книг профиля по жанрам.
+
+    Считается только по переданному профилю — тому же, что попал в граф.
+    При оценке методов профиль приходит без скрытой книги, поэтому её жанры
+    в жанровый компонент не просачиваются.
+    """
+    if not profile:
+        return {}
+
+    weights: dict[int, float] = {}
+    rows = Item.objects.filter(id__in=profile).values_list("id", "genres__id")
+    for item_id, genre_id in rows:
+        if genre_id is not None:
+            weights[genre_id] = weights.get(genre_id, 0.0) + profile.get(item_id, 0.0)
+    return weights
 
 
-def content_scores(user_id: int, item_ids: set[int] | None = None) -> dict[int, float]:
+def content_scores(
+    profile: dict[int, float], item_ids: set[int] | None = None
+) -> dict[int, float]:
     """Совпадение книг с жанровыми предпочтениями пользователя.
 
     Скор книги — средняя доля её жанров в нормированных предпочтениях
     пользователя: книга, целиком состоящая из любимых жанров, получает
     больший вес, чем книга с одним любимым жанром из пяти.
     """
-    genre_share = _share(user_genre_weights(user_id))
+    genre_share = _share(user_genre_weights(profile))
     if not genre_share:
         return {}
 
@@ -172,7 +175,7 @@ def recommend(
     if not candidates:
         return []
 
-    content = content_scores(user_id, candidates)
+    content = content_scores(profiles.get(user_id, {}), candidates)
     cf_norm = _min_max({item_id: cf_scores.get(item_id, 0.0) for item_id in candidates})
     pr_norm = _min_max({item_id: pr_scores.get(item_id, 0.0) for item_id in candidates})
     content_norm = _min_max({item_id: content.get(item_id, 0.0) for item_id in candidates})
