@@ -1,0 +1,267 @@
+[
+  {
+    "name": "100x30",
+    "users": 100,
+    "actions_per_user": 30,
+    "target_interactions": 3000,
+    "seed": 42,
+    "actual": {
+      "users": 100,
+      "interactions": 3000
+    },
+    "graph": {
+      "nodes": 1653,
+      "edges": 2311,
+      "projection_nodes": 1553,
+      "projection_edges": 25225,
+      "projection_seconds": 0.076,
+      "seconds": 1.88
+    },
+    "seed_seconds": 1.88,
+    "evaluate_seconds": 25.85,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.02,
+        "hit@10": 0.02,
+        "mrr": 0.0125,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.08,
+        "hit@10": 0.09,
+        "mrr": 0.05777777777777777,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.05,
+        "hit@10": 0.09,
+        "mrr": 0.02575,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.09,
+        "hit@10": 0.11,
+        "mrr": 0.057761904761904764,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "300x30",
+    "users": 300,
+    "actions_per_user": 30,
+    "target_interactions": 9000,
+    "seed": 42,
+    "actual": {
+      "users": 300,
+      "interactions": 9000
+    },
+    "graph": {
+      "nodes": 3578,
+      "edges": 7028,
+      "projection_nodes": 3278,
+      "projection_edges": 75093,
+      "projection_seconds": 0.203,
+      "seconds": 2.11
+    },
+    "seed_seconds": 2.11,
+    "evaluate_seconds": 72.28,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.01,
+        "hit@10": 0.01,
+        "mrr": 0.01,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.22,
+        "hit@10": 0.24,
+        "mrr": 0.15917857142857142,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.21,
+        "hit@10": 0.24,
+        "mrr": 0.09346825396825396,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.24,
+        "hit@10": 0.26,
+        "mrr": 0.17359523809523808,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "500x30",
+    "users": 500,
+    "actions_per_user": 30,
+    "target_interactions": 15000,
+    "seed": 42,
+    "actual": {
+      "users": 500,
+      "interactions": 15000
+    },
+    "graph": {
+      "nodes": 4707,
+      "edges": 11643,
+      "projection_nodes": 4207,
+      "projection_edges": 120338,
+      "projection_seconds": 0.378,
+      "seconds": 2.82
+    },
+    "seed_seconds": 2.82,
+    "evaluate_seconds": 118.05,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.01,
+        "hit@10": 0.01,
+        "mrr": 0.01,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.25,
+        "hit@10": 0.26,
+        "mrr": 0.18408333333333332,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.21,
+        "hit@10": 0.25,
+        "mrr": 0.11242857142857143,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.26,
+        "hit@10": 0.28,
+        "mrr": 0.1961111111111111,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "300x50",
+    "users": 300,
+    "actions_per_user": 50,
+    "target_interactions": 15000,
+    "seed": 42,
+    "actual": {
+      "users": 300,
+      "interactions": 15000
+    },
+    "graph": {
+      "nodes": 4922,
+      "edges": 11776,
+      "projection_nodes": 4622,
+      "projection_edges": 215005,
+      "projection_seconds": 0.603,
+      "seconds": 2.94
+    },
+    "seed_seconds": 2.94,
+    "evaluate_seconds": 189.44,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.09,
+        "hit@10": 0.14,
+        "mrr": 0.06112301587301587,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.03,
+        "hit@10": 0.06,
+        "mrr": 0.01951190476190476,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.12,
+        "hit@10": 0.14,
+        "mrr": 0.06669444444444445,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "500x70",
+    "users": 500,
+    "actions_per_user": 70,
+    "target_interactions": 35000,
+    "seed": 42,
+    "actual": {
+      "users": 500,
+      "interactions": 35000
+    },
+    "graph": {
+      "nodes": 6402,
+      "edges": 27507,
+      "projection_nodes": 5902,
+      "projection_edges": 683407,
+      "projection_seconds": 1.92,
+      "seconds": 4.34
+    },
+    "seed_seconds": 4.34,
+    "evaluate_seconds": 627.16,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.01,
+        "hit@10": 0.02,
+        "mrr": 0.0034999999999999996,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.14,
+        "hit@10": 0.15,
+        "mrr": 0.09158333333333334,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.06,
+        "hit@10": 0.08,
+        "mrr": 0.03172222222222223,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.15,
+        "hit@10": 0.17,
+        "mrr": 0.08394444444444443,
+        "evaluated": 100
+      }
+    }
+  }
+]
