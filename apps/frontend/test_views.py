@@ -34,7 +34,7 @@ def test_home_shows_landing_for_anonymous():
     response = Client().get("/")
 
     assert response.status_code == 200
-    assert "Книги, которые подойдут именно вам" in response.content.decode()
+    assert "Книжное созвездие" in response.content.decode()
 
 
 @pytest.mark.django_db

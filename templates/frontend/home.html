@@ -1,27 +1,46 @@
 {% extends "base.html" %}
 
-{% block title %}Книжные рекомендации{% endblock %}
+{% block title %}Книжное созвездие{% endblock %}
 
 {% block content %}
-<section class="hero-gradient text-white rounded-4 p-4 p-md-5 mb-4">
-  <div class="col-lg-8">
-    <h1 class="display-6 fw-bold mb-3">Книги, которые подойдут именно вам</h1>
-    <p class="lead mb-4">
-      Граф предпочтений, три алгоритма рекомендаций и понятное объяснение
-      каждой предложенной книги.
+<section class="hero-night rounded-4 p-4 p-md-5 mb-4">
+  <span class="star" style="left:62%; top:22%; animation-delay:.1s"></span>
+  <span class="star is-bright" style="left:71%; top:38%; animation-delay:.9s"></span>
+  <span class="star" style="left:78%; top:18%; animation-delay:1.7s"></span>
+  <span class="star" style="left:84%; top:30%; animation-delay:.4s"></span>
+  <span class="star is-bright" style="left:88%; top:14%; animation-delay:1.2s"></span>
+  <span class="star" style="left:66%; top:56%; animation-delay:2.1s"></span>
+  <span class="star" style="left:74%; top:68%; animation-delay:.7s"></span>
+  <span class="star" style="left:82%; top:60%; animation-delay:1.5s"></span>
+  <span class="star" style="left:90%; top:48%; animation-delay:2.6s"></span>
+  <span class="star" style="left:93%; top:72%; animation-delay:.2s"></span>
+
+  <div class="col-lg-8 position-relative">
+    <p class="small text-uppercase mb-2" style="letter-spacing:.16em; color: var(--accent)">
+      Система рекомендаций
     </p>
-    <a class="btn btn-light btn-lg me-2" href="{% url 'login' %}">Войти</a>
+    <h1 class="display-5 fw-bold mb-3">Книжное созвездие</h1>
+    <p class="lead mb-4" style="max-width: 38rem">
+      Как найти следующую книгу среди тысяч других? Граф читательских связей,
+      три алгоритма рекомендаций и понятное объяснение к каждой книге.
+    </p>
+    <a class="btn btn-accent btn-lg me-2" href="{% url 'login' %}">Войти</a>
     <a class="btn btn-outline-light btn-lg" href="{% url 'frontend:signup' %}">Зарегистрироваться</a>
   </div>
+
+  <button id="twinkle-toggle" class="btn btn-sm btn-ghost position-absolute bottom-0 end-0 m-3"
+          type="button">Остановить мерцание</button>
 </section>
+
+<h2 class="h4 mb-3">Как это работает</h2>
 
 <div class="row g-4 mb-4">
   <div class="col-md-4">
     <div class="card h-100 card-hover border-0 shadow-sm">
       <div class="card-body">
         <div class="fs-3 mb-2">🧭</div>
-        <h2 class="h5">Персональные рекомендации</h2>
-        <p class="text-muted mb-0">
+        <h3 class="h5">Связи между читателями</h3>
+        <p class="text-soft mb-0">
           k-Nearest Neighbors находит похожих читателей, PageRank — связанное
           с прочитанным, а гибрид объединяет сигналы.
         </p>
@@ -32,8 +51,8 @@
     <div class="card h-100 card-hover border-0 shadow-sm">
       <div class="card-body">
         <div class="fs-3 mb-2">💬</div>
-        <h2 class="h5">Понятные объяснения</h2>
-        <p class="text-muted mb-0">
+        <h3 class="h5">Понятные объяснения</h3>
+        <p class="text-soft mb-0">
           У каждой книги видно, почему она предложена: «похоже на …» и вклад
           каждого алгоритма.
         </p>
@@ -44,8 +63,8 @@
     <div class="card h-100 card-hover border-0 shadow-sm">
       <div class="card-body">
         <div class="fs-3 mb-2">📊</div>
-        <h2 class="h5">Статистика и метрики</h2>
-        <p class="text-muted mb-0">
+        <h3 class="h5">Статистика и метрики</h3>
+        <p class="text-soft mb-0">
           Популярность, жанры и охват каталога — на отдельной странице;
           качество проверено leave-one-out.
         </p>
@@ -54,8 +73,24 @@
   </div>
 </div>
 
-<p class="text-muted small">
+<p class="text-soft small">
   Уже есть аккаунт читателя? <a href="{% url 'login' %}">Войдите</a>.
   Посмотреть статистику можно <a href="{% url 'analytics:stats' %}">без входа</a>.
 </p>
+
+<script>
+  (() => {
+    const hero = document.querySelector(".hero-night");
+    const button = document.getElementById("twinkle-toggle");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function setMotion(on) {
+      hero.classList.toggle("still", !on);
+      button.textContent = on ? "Остановить мерцание" : "Включить мерцание";
+    }
+
+    setMotion(!reduced.matches);
+    button.addEventListener("click", () => setMotion(hero.classList.contains("still")));
+  })();
+</script>
 {% endblock %}

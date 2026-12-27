@@ -120,7 +120,7 @@
     type: "bar",
     data: {
       labels: popular.labels,
-      datasets: [{ label: "Вес действий", data: popular.values, backgroundColor: "#0d6efd" }]
+      datasets: [{ label: "Вес действий", data: popular.values, backgroundColor: "#3f7fc0" }]
     },
     options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
   });
@@ -132,8 +132,8 @@
       labels: genres.labels,
       datasets: [{
         data: genres.values,
-        backgroundColor: ["#0d6efd", "#6610f2", "#6f42c1", "#d63384", "#dc3545",
-                          "#fd7e14", "#ffc107", "#198754", "#20c997", "#0dcaf0"]
+        backgroundColor: ["#1f4e79", "#2f6da8", "#4a8fc8", "#77b3dd", "#a9d2ee",
+                          "#3aa6a0", "#58c0b8", "#86d3cd", "#6b8fb8", "#9db8d4"]
       }]
     },
     options: { plugins: { legend: { position: "bottom" } } }
@@ -144,7 +144,7 @@
     type: "pie",
     data: {
       labels: kinds.labels,
-      datasets: [{ data: kinds.values, backgroundColor: ["#198754", "#ffc107", "#0dcaf0"] }]
+      datasets: [{ data: kinds.values, backgroundColor: ["#2f6da8", "#58c0b8", "#a9d2ee"] }]
     },
     options: { plugins: { legend: { position: "bottom" } } }
   });

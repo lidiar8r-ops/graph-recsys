@@ -70,10 +70,12 @@ def add_title(prs):
     bar.fill.solid()
     bar.fill.fore_color.rgb = PRIMARY
     bar.line.fill.background()
-    _text(slide, 1.1, 2.45, 11.5, 1.3, "Система рекомендаций\nна основе графов",
-          size=40, bold=True, color=WHITE)
-    _text(slide, 1.1, 4.0, 11.5, 0.5, "Рыбина Лидия · 16.01.2027", size=20, color=SOFT_GRAY)
-    _text(slide, 1.1, 4.6, 11.5, 0.5, "Django · PostgreSQL · NetworkX · Redis · Bootstrap",
+    _text(slide, 1.1, 2.25, 11.5, 1.0, "Книжное созвездие",
+          size=44, bold=True, color=WHITE)
+    _text(slide, 1.1, 3.2, 11.5, 0.6, "Система рекомендаций на основе графов",
+          size=24, color=SOFT_BLUE)
+    _text(slide, 1.1, 4.1, 11.5, 0.5, "Рыбина Лидия · 16.01.2027", size=20, color=SOFT_GRAY)
+    _text(slide, 1.1, 4.7, 11.5, 0.5, "Django · PostgreSQL · NetworkX · Redis · Bootstrap",
           size=16, color=SOFT_BLUE)
 
 

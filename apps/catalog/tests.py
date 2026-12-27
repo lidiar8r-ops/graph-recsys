@@ -23,6 +23,16 @@ def test_item_relations_and_str():
     assert list(item.genres.all()) == [genre]
 
 
+@pytest.mark.django_db
+def test_cover_hue_is_stable_and_in_range():
+    first = Item.objects.create(title="Книга A")
+    second = Item.objects.create(title="Книга B")
+
+    assert 0 <= first.cover_hue < 360
+    assert first.cover_hue == Item.objects.get(pk=first.pk).cover_hue
+    assert first.cover_hue != second.cover_hue
+
+
 @pytest.mark.django_db(transaction=True)
 def test_source_id_is_unique_when_not_empty():
     Item.objects.create(title="Книга A", source_id="42")

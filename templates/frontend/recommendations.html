@@ -11,10 +11,10 @@
         <option value="{{ value }}" {% if value == method %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
-    <button class="btn btn-primary btn-sm" type="submit">Получить рекомендации</button>
+    <button class="btn btn-accent btn-sm" type="submit">Получить рекомендации</button>
   </form>
 </div>
-<p class="text-muted small mb-4">
+<p class="text-soft small mb-4">
   CF — коллаборативная фильтрация (похожие читатели) · PageRank — важность в графе
   · жанры — контентный сигнал. Число — вклад компонента от 0 до 1.
 </p>
@@ -22,29 +22,17 @@
 {% if results %}
   <div class="row g-3">
     {% for row in results %}
-      <div class="col-md-6">
-        <div class="card h-100">
+      <div class="col-xl-3 col-md-6">
+        <article class="card h-100 card-hover border-0 shadow-sm">
+          <div class="cover" style="--hue: {{ row.item.cover_hue }}"
+               aria-hidden="true" title="{{ row.item.title }}">
+            <span class="cover-title">{{ row.item.title }}</span>
+            <span class="cover-authors">{% for author in row.item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if row.item.year %} · {{ row.item.year }}{% endif %}</span>
+          </div>
           <div class="card-body">
-            <h2 class="h5 card-title">{{ row.item.title }}</h2>
-            <p class="text-muted small mb-2">
-              {% for author in row.item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-              {% if row.item.year %} · {{ row.item.year }}{% endif %}
-            </p>
-            {% if row.item.description %}
-              <p class="card-text small book-description">
-                {{ row.item.description|slice:":220" }}{% if row.item.description|length > 220 %}<span class="collapse desc-more" id="desc-{{ row.item.id }}">{{ row.item.description|slice:"220:" }}</span>{% endif %}
-              </p>
-              {% if row.item.description|length > 220 %}
-                <button class="btn btn-link btn-sm p-0 text-decoration-none" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#desc-{{ row.item.id }}"
-                        data-more="Показать полностью" data-less="Свернуть"
-                        aria-expanded="false" aria-controls="desc-{{ row.item.id }}">
-                  Показать полностью
-                </button>
-              {% endif %}
-            {% endif %}
+            <h2 class="visually-hidden">{{ row.item.title }}</h2>
             <p class="mb-1"><span class="badge text-bg-success">{{ row.explanation }}</span></p>
-            <div class="d-flex gap-2 flex-wrap mb-1">
+            <div class="d-flex gap-2 flex-wrap mb-2">
               {% if row.components.cf %}
                 <span class="badge text-bg-light border"
                       title="Коллаборативная фильтрация: вклад похожих читателей">
@@ -64,11 +52,24 @@
                 </span>
               {% endif %}
             </div>
+            {% if row.item.description %}
+              <p class="card-text small text-soft book-description mb-1">
+                {{ row.item.description|slice:":140" }}{% if row.item.description|length > 140 %}<span class="collapse desc-more" id="desc-{{ row.item.id }}">{{ row.item.description|slice:"140:" }}</span>{% endif %}
+              </p>
+              {% if row.item.description|length > 140 %}
+                <button class="btn btn-link btn-sm p-0 text-decoration-none mb-1" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#desc-{{ row.item.id }}"
+                        data-more="Показать полностью" data-less="Свернуть"
+                        aria-expanded="false" aria-controls="desc-{{ row.item.id }}">
+                  Показать полностью
+                </button>
+              {% endif %}
+            {% endif %}
             <p class="text-secondary small mb-0">
               Скор: {{ row.score|floatformat:3 }} · метод: {{ row.method }}
             </p>
           </div>
-        </div>
+        </article>
       </div>
     {% endfor %}
   </div>

@@ -4,26 +4,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Книжные рекомендации{% endblock %}</title>
+  <title>{% block title %}Книжное созвездие{% endblock %}</title>
   <link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet">
-  <style>
-    form p { margin-bottom: 1rem; }
-    form p label { display: block; margin-bottom: .25rem; font-weight: 500; }
-    form p input, form p select {
-      width: 100%; padding: .375rem .75rem;
-      border: 1px solid #ced4da; border-radius: .375rem;
-    }
-    .book-description { white-space: pre-line; }
-    .desc-more.collapse.show { display: inline; }
-    .hero-gradient { background: linear-gradient(135deg, #1f2937 0%, #0d6efd 100%); }
-    .card-hover { transition: transform .15s ease, box-shadow .15s ease; }
-    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
-  </style>
+  <link href="{% static 'css/theme.css' %}" rel="stylesheet">
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-night mb-4">
   <div class="container">
-    <a class="navbar-brand" href="{% url 'frontend:home' %}">Книжные рекомендации</a>
+    <a class="navbar-brand" href="{% url 'frontend:home' %}">Книжное созвездие</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#navbarNav" aria-controls="navbarNav"
             aria-expanded="false" aria-label="Меню">
@@ -84,8 +72,8 @@
   {% block content %}{% endblock %}
 </main>
 
-<footer class="text-center text-muted small py-4">
-  graph-recsys · Django · PostgreSQL · NetworkX · Redis · Bootstrap
+<footer class="text-center text-soft small py-4">
+  Книжное созвездие · Django · PostgreSQL · NetworkX · Redis
 </footer>
 
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>

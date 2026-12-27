@@ -5,7 +5,7 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <h1 class="h3 mb-0">Мои предпочтения</h1>
-  <a class="btn btn-primary" href="{% url 'frontend:recommendations' %}">Получить рекомендации</a>
+  <a class="btn btn-accent" href="{% url 'frontend:recommendations' %}">Получить рекомендации</a>
 </div>
 
 <div class="row g-4">
@@ -23,7 +23,8 @@
       {% for row in rows %}
         <div class="list-group-item">
           <div class="d-flex justify-content-between align-items-start gap-3">
-            <div>
+            <div class="thumb" style="--hue: {{ row.item.cover_hue }}" aria-hidden="true"></div>
+            <div class="flex-grow-1">
               <div class="fw-semibold">{{ row.item.title }}</div>
               <div class="text-muted small">
                 {% for author in row.item.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
