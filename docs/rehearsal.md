@@ -42,7 +42,7 @@
 
 - [ ] Docker Desktop запущен; `docker compose up -d` (или `up --build`).
 - [ ] `docker compose exec web python manage.py import_catalog` (если база пустая).
-- [ ] `docker compose exec web python manage.py seed_demo --users 300` (если нет пользователей).
+- [ ] `docker compose exec web python manage.py seed_demo --users 500 --min-interactions 30 --max-interactions 30` (если нет пользователей).
 - [ ] Проверить вход `demo_0001` / `demo-pass-12345`.
 - [ ] После обновления кода сбросить кэш: `docker compose exec redis redis-cli FLUSHALL`.
 - [ ] Открыть заранее вкладки: предпочтения, рекомендации, статистика.
@@ -92,5 +92,5 @@
 
 - Демо-сценарий проходит end-to-end в Docker.
 - Метрики пересчитаны после исправлений (жанровый профиль, лимит PageRank,
-  версия кэша, PATCH): гибрид hit@10 0.13, MRR 0.074.
+  версия кэша, PATCH): гибрид hit@10 0.28, MRR 0.196.
 - Осталось: прогнать вслух с таймером, проверить скриншоты и запись.
