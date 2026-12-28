@@ -122,7 +122,22 @@
       labels: popular.labels,
       datasets: [{ label: "Вес действий", data: popular.values, backgroundColor: "#3f7fc0" }]
     },
-    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+    options: {
+      indexAxis: "y",
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true },
+        y: {
+          ticks: {
+            callback(value) {
+              const label = this.getLabelForValue(value);
+              const limit = window.innerWidth < 576 ? 20 : 30;
+              return label.length > limit ? label.slice(0, limit - 1) + "…" : label;
+            }
+          }
+        }
+      }
+    }
   });
 
   const genres = readData("genres-data");
