@@ -9,10 +9,32 @@
 
 - Python 3.11+ (проект собран на 3.13)
 - Django 5.2 LTS + Django REST Framework
-- PostgreSQL 16
+- PostgreSQL 16 — основная БД (Docker-стек и локальный PostgreSQL)
 - Redis 7 (кэш рекомендаций и графа)
 - NetworkX + SciPy (графовые алгоритмы, PageRank)
 - Bootstrap (интерфейс)
+
+SQLite и кэш в памяти — режим быстрой разработки и unit-тестов
+(переменные окружения не заданы); зачётный запуск — `docker compose`
+с PostgreSQL и Redis.
+
+## Соответствие ТЗ и тегам проекта
+
+| Тег | Где реализовано |
+|---|---|
+| Django | Django 5.2 LTS; приложения `catalog`, `interactions`, `recommender`, `analytics`, `frontend` |
+| DRF | REST API: сериализаторы, ViewSet'ы и роутеры (`/api/items/`, `/api/interactions/`, `/api/recommendations/`, `/api/stats/`) |
+| PostgreSQL | Основная СУБД: модели каталога и взаимодействий, M2M авторов и жанров, агрегаты статистики |
+| NetworkX | Двудольный граф «читатель — книга», проекция на книги, PageRank (`apps/recommender/`) |
+| Redis | Кэш графа и рекомендаций с версией; ключи зависимы от изменений действий |
+| Bootstrap | Шаблоны страниц и тема оформления (`templates/`, `static/css/theme.css`) |
+| Tests | pytest: 110 тестов, покрытие прикладного кода 94% (ориентир 75%) |
+
+Функции из ТЗ: PageRank, коллаборативная фильтрация (kNN по косинусу
+профилей) и ближайшие соседи — в `apps/recommender/`; ввод предпочтений —
+`/preferences/`; страница рекомендаций — `/recommendations/`;
+статистика популярности и охвата — `/stats/`. Метрики качества
+рекомендаций — `manage.py evaluate` и раздел «Метрики качества» ниже.
 
 ## Структура
 
