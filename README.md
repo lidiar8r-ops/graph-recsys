@@ -349,7 +349,7 @@ python manage.py seed_demo --users 100 --seed 7 --min-interactions 3 --max-inter
 ## Тесты и покрытие
 
 ```bash
-pytest                                  # 103 теста
+pytest                                  # 110 тестов
 pytest --cov=apps --cov-report=term-missing
 ```
 
@@ -413,4 +413,5 @@ pytest --cov=apps --cov-report=term-missing
       оценки; демо-данные переведены на 500 читателей по 30 действий,
       метрики пересчитаны, 103 теста; эксперименты по объёмам — в
       `docs/experiments.md`
+- [x] 28.12: сверка цифр — 110 тестов, покрытие 94%
 - [ ] Защита — 16.01.2027
