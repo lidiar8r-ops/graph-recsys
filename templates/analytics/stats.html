@@ -41,6 +41,46 @@
   </div>
 </div>
 
+<h2 class="h5 mb-3">Охват рекомендаций</h2>
+<div class="row g-3 mb-2">
+  <div class="col-12 col-md-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ recommendation_coverage.with_actions }}</div>
+        <div class="text-muted small">
+          книг в пуле рекомендаций — {{ recommendation_coverage.with_actions_percent }}% каталога
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ recommendation_coverage.with_positive }}</div>
+        <div class="text-muted small">
+          с положительными действиями — {{ recommendation_coverage.with_positive_percent }}% каталога
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6">{{ recommendation_coverage.cold }}</div>
+        <div class="text-muted small">
+          без действий — {{ recommendation_coverage.cold_percent }}% каталога
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="text-muted small mb-4">
+  Книга попадает в рекомендации, если с ней есть хотя бы одно действие:
+  по действиям строятся профили читателей и граф. Положительные действия —
+  лайк или оценка 4–5 — ядро вкусов и объяснений «похоже на …». Книги без
+  действий не рекомендуются, пока читатели их не откроют.
+</p>
+
 <div class="row g-4">
   <div class="col-lg-7">
     <div class="card h-100">

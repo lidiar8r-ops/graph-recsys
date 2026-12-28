@@ -50,6 +50,33 @@ def test_overview_and_distributions():
     assert [row["rating"] for row in ratings] == [1, 2, 3, 4, 5]
     assert ratings[4]["count"] == 1
 
+    coverage = services.recommendation_coverage()
+    assert coverage["total"] == 2
+    assert coverage["with_actions"] == 1
+    assert coverage["with_positive"] == 1
+    assert coverage["cold"] == 1
+    assert coverage["with_actions_percent"] == 50.0
+    assert coverage["cold_percent"] == 50.0
+
+
+@pytest.mark.django_db
+def test_recommendation_coverage_counts_only_positive_actions():
+    reader = User.objects.create_user(username="reader", password="pass-1")
+    liked = Item.objects.create(title="Лайкнутая")
+    rated_low = Item.objects.create(title="Низкая оценка")
+    viewed = Item.objects.create(title="Просмотр")
+    Interaction.objects.create(user=reader, item=liked, kind=Interaction.Kind.LIKE)
+    Interaction.objects.create(
+        user=reader, item=rated_low, kind=Interaction.Kind.RATING, rating=2
+    )
+    Interaction.objects.create(user=reader, item=viewed, kind=Interaction.Kind.VIEW)
+
+    coverage = services.recommendation_coverage()
+
+    assert coverage["with_actions"] == 3
+    assert coverage["with_positive"] == 1
+    assert coverage["cold"] == 0
+
 
 @pytest.mark.django_db
 def test_genre_distribution_merges_same_display_name():
@@ -78,6 +105,7 @@ def test_stats_page_renders_chart_data():
 
     assert response.status_code == 200
     assert "Пикник на обочине" in content
+    assert "Охват рекомендаций" in content
     assert "popular-data" in content
     assert "chart.umd.min.js" in content
 
@@ -94,6 +122,14 @@ def test_stats_api_returns_json():
     data = response.json()
 
     assert response.status_code == 200
-    assert set(data) == {"overview", "popular", "genres", "interactions", "ratings"}
+    assert set(data) == {
+        "overview",
+        "recommendation_coverage",
+        "popular",
+        "genres",
+        "interactions",
+        "ratings",
+    }
     assert data["overview"]["items"] == 1
+    assert data["recommendation_coverage"]["with_actions"] == 1
     assert data["popular"][0]["title"] == "Пикник на обочине"

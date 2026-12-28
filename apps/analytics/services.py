@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from apps.catalog.genres import display_genre
 from apps.catalog.models import Genre, Item
 from apps.interactions.models import Interaction
+from apps.recommender.evaluation import POSITIVE_RATING
 from apps.recommender.popularity import top_popular
 
 
@@ -23,6 +24,41 @@ def overview() -> dict:
         "interactions": total_interactions,
         "items_with_interactions": items_with_interactions,
         "coverage_percent": round(coverage, 1),
+    }
+
+
+def recommendation_coverage() -> dict:
+    """Охват рекомендаций: сколько книг вообще может попасть в выдачу.
+
+    Книга участвует в рекомендациях, если с ней есть хотя бы одно действие:
+    по действиям строятся профили читателей, проекция графа и объяснения.
+    Положительные действия (лайк или оценка 4–5) — ядро вкусов: именно они
+    чаще всего становятся опорой строки «похоже на …».
+    """
+    total = Item.objects.count()
+    with_actions = Interaction.objects.values("item_id").distinct().count()
+    with_positive = (
+        Interaction.objects.filter(
+            Q(kind=Interaction.Kind.LIKE)
+            | Q(kind=Interaction.Kind.RATING, rating__gte=POSITIVE_RATING)
+        )
+        .values("item_id")
+        .distinct()
+        .count()
+    )
+    cold = total - with_actions
+
+    def share(value: int) -> float:
+        return round(value / total * 100, 1) if total else 0.0
+
+    return {
+        "total": total,
+        "with_actions": with_actions,
+        "with_actions_percent": share(with_actions),
+        "with_positive": with_positive,
+        "with_positive_percent": share(with_positive),
+        "cold": cold,
+        "cold_percent": share(cold),
     }
 
 

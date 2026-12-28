@@ -14,6 +14,7 @@ class StatsAPIView(APIView):
         return Response(
             {
                 "overview": services.overview(),
+                "recommendation_coverage": services.recommendation_coverage(),
                 "popular": services.popular_titles(limit=10),
                 "genres": services.genre_distribution(limit=10),
                 "interactions": services.interaction_breakdown(),
@@ -31,6 +32,7 @@ def stats(request):
 
     context = {
         "overview": services.overview(),
+        "recommendation_coverage": services.recommendation_coverage(),
         "popular": popular,
         "popular_data": {
             "labels": [row["title"] for row in popular],
