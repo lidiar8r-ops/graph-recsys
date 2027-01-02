@@ -27,7 +27,7 @@ DOCS = ROOT / "docs"
 TMP = ROOT / "tmp"
 DB_MAIN = ROOT / "db.sqlite3"
 DB_COPY = TMP / "experiments.sqlite3"
-DATE = "2026-12-27"
+DATE = "2027-01-02"
 
 DEFAULT_SEED = 42
 EVAL_USERS = 100
@@ -41,7 +41,7 @@ CONFIGS = [
     {"name": "500x70", "users": 500, "actions": 70},
 ]
 
-METHODS = ["random", "popularity", "knn", "pagerank", "hybrid"]
+METHODS = ["random", "popularity", "knn", "pagerank", "content", "hybrid"]
 
 
 def prepare_database() -> Path:

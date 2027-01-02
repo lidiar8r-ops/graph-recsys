@@ -1,0 +1,287 @@
+[
+  {
+    "name": "300x30",
+    "users": 300,
+    "actions_per_user": 30,
+    "target_interactions": 9000,
+    "seed": 7,
+    "actual": {
+      "users": 300,
+      "interactions": 9000
+    },
+    "graph": {
+      "nodes": 3366,
+      "edges": 6453,
+      "projection_nodes": 3066,
+      "projection_edges": 63068,
+      "projection_seconds": 0.226,
+      "seconds": 2.76
+    },
+    "seed_seconds": 2.76,
+    "evaluate_seconds": 112.37,
+    "metrics": {
+      "random": {
+        "hit@5": 0.01,
+        "hit@10": 0.01,
+        "precision@5": 0.002,
+        "precision@10": 0.001,
+        "recall@5": 0.01,
+        "recall@10": 0.01,
+        "ndcg@5": 0.00430676558073393,
+        "ndcg@10": 0.00430676558073393,
+        "mrr": 0.0025,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.0,
+        "hit@10": 0.01,
+        "precision@5": 0.0,
+        "precision@10": 0.001,
+        "recall@5": 0.0,
+        "recall@10": 0.01,
+        "ndcg@5": 0.0,
+        "ndcg@10": 0.003562071871080222,
+        "mrr": 0.0016666666666666666,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.21,
+        "hit@10": 0.23,
+        "precision@5": 0.041999999999999996,
+        "precision@10": 0.023,
+        "recall@5": 0.21,
+        "recall@10": 0.23,
+        "ndcg@5": 0.17047438028571663,
+        "ndcg@10": 0.17736978549013016,
+        "mrr": 0.15976190476190477,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.19,
+        "hit@10": 0.22,
+        "precision@5": 0.038,
+        "precision@10": 0.022,
+        "recall@5": 0.19,
+        "recall@10": 0.22,
+        "ndcg@5": 0.11075286019901906,
+        "ndcg@10": 0.12042982682232553,
+        "mrr": 0.08796825396825396,
+        "evaluated": 100
+      },
+      "content": {
+        "hit@5": 0.06,
+        "hit@10": 0.1,
+        "precision@5": 0.012,
+        "precision@10": 0.01,
+        "recall@5": 0.06,
+        "recall@10": 0.1,
+        "ndcg@5": 0.046309297535714576,
+        "ndcg@10": 0.05936965146462523,
+        "mrr": 0.04712301587301588,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.22,
+        "hit@10": 0.25,
+        "precision@5": 0.044,
+        "precision@10": 0.025,
+        "recall@5": 0.22,
+        "recall@10": 0.25,
+        "ndcg@5": 0.17916508275000204,
+        "ndcg@10": 0.18903645215679685,
+        "mrr": 0.16916666666666663,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "500x30",
+    "users": 500,
+    "actions_per_user": 30,
+    "target_interactions": 15000,
+    "seed": 7,
+    "actual": {
+      "users": 500,
+      "interactions": 15000
+    },
+    "graph": {
+      "nodes": 4520,
+      "edges": 10775,
+      "projection_nodes": 4020,
+      "projection_edges": 103164,
+      "projection_seconds": 0.332,
+      "seconds": 2.7
+    },
+    "seed_seconds": 2.7,
+    "evaluate_seconds": 151.28,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "ndcg@5": 0.0,
+        "ndcg@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.0,
+        "hit@10": 0.01,
+        "precision@5": 0.0,
+        "precision@10": 0.001,
+        "recall@5": 0.0,
+        "recall@10": 0.01,
+        "ndcg@5": 0.0,
+        "ndcg@10": 0.0031546487678572877,
+        "mrr": 0.00125,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.25,
+        "hit@10": 0.29,
+        "precision@5": 0.05,
+        "precision@10": 0.028999999999999998,
+        "recall@5": 0.25,
+        "recall@10": 0.29,
+        "ndcg@5": 0.1812682690102251,
+        "ndcg@10": 0.19417370927874333,
+        "mrr": 0.16316666666666665,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.19,
+        "hit@10": 0.22,
+        "precision@5": 0.038,
+        "precision@10": 0.022,
+        "recall@5": 0.19,
+        "recall@10": 0.22,
+        "ndcg@5": 0.1081342651275899,
+        "ndcg@10": 0.11818431909986074,
+        "mrr": 0.08501190476190476,
+        "evaluated": 100
+      },
+      "content": {
+        "hit@5": 0.06,
+        "hit@10": 0.1,
+        "precision@5": 0.012,
+        "precision@10": 0.01,
+        "recall@5": 0.06,
+        "recall@10": 0.1,
+        "ndcg@5": 0.046309297535714576,
+        "ndcg@10": 0.05936965146462523,
+        "mrr": 0.04712301587301588,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.26,
+        "hit@10": 0.33,
+        "precision@5": 0.052000000000000005,
+        "precision@10": 0.033,
+        "recall@5": 0.26,
+        "recall@10": 0.33,
+        "ndcg@5": 0.19408791144718449,
+        "ndcg@10": 0.21716305738143446,
+        "mrr": 0.18145634920634918,
+        "evaluated": 100
+      }
+    }
+  },
+  {
+    "name": "300x50",
+    "users": 300,
+    "actions_per_user": 50,
+    "target_interactions": 15000,
+    "seed": 7,
+    "actual": {
+      "users": 300,
+      "interactions": 15000
+    },
+    "graph": {
+      "nodes": 4720,
+      "edges": 10797,
+      "projection_nodes": 4420,
+      "projection_edges": 179490,
+      "projection_seconds": 0.551,
+      "seconds": 3.7
+    },
+    "seed_seconds": 3.7,
+    "evaluate_seconds": 218.46,
+    "metrics": {
+      "random": {
+        "hit@5": 0.0,
+        "hit@10": 0.01,
+        "precision@5": 0.0,
+        "precision@10": 0.001,
+        "recall@5": 0.0,
+        "recall@10": 0.01,
+        "ndcg@5": 0.0,
+        "ndcg@10": 0.0030102999566398118,
+        "mrr": 0.0011111111111111111,
+        "evaluated": 100
+      },
+      "popularity": {
+        "hit@5": 0.0,
+        "hit@10": 0.0,
+        "precision@5": 0.0,
+        "precision@10": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.0,
+        "ndcg@5": 0.0,
+        "ndcg@10": 0.0,
+        "mrr": 0.0,
+        "evaluated": 100
+      },
+      "knn": {
+        "hit@5": 0.09,
+        "hit@10": 0.11,
+        "precision@5": 0.018,
+        "precision@10": 0.011,
+        "recall@5": 0.09,
+        "recall@10": 0.11,
+        "ndcg@5": 0.07323465818787767,
+        "ndcg@10": 0.07927995521891383,
+        "mrr": 0.06974999999999999,
+        "evaluated": 100
+      },
+      "pagerank": {
+        "hit@5": 0.06,
+        "hit@10": 0.08,
+        "precision@5": 0.012,
+        "precision@10": 0.008,
+        "recall@5": 0.06,
+        "recall@10": 0.08,
+        "ndcg@5": 0.02809812235026178,
+        "ndcg@10": 0.03467049417798181,
+        "mrr": 0.020611111111111108,
+        "evaluated": 100
+      },
+      "content": {
+        "hit@5": 0.05,
+        "hit@10": 0.07,
+        "precision@5": 0.01,
+        "precision@10": 0.007000000000000001,
+        "recall@5": 0.05,
+        "recall@10": 0.07,
+        "ndcg@5": 0.036309297535714574,
+        "ndcg@10": 0.043026018174652084,
+        "mrr": 0.034583333333333334,
+        "evaluated": 100
+      },
+      "hybrid": {
+        "hit@5": 0.09,
+        "hit@10": 0.13,
+        "precision@5": 0.018,
+        "precision@10": 0.013000000000000001,
+        "recall@5": 0.09,
+        "recall@10": 0.13,
+        "ndcg@5": 0.07148712314377458,
+        "ndcg@10": 0.08442782537922429,
+        "mrr": 0.07067857142857142,
+        "evaluated": 100
+      }
+    }
+  }
+]
