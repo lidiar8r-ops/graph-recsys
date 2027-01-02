@@ -22,15 +22,31 @@ SQLite и кэш в памяти — режим быстрой разработ�
 
 ## Соответствие ТЗ и тегам проекта
 
-| Тег | Где реализовано |
+Направление — Algorithm, проект OA4 «Система рекомендаций на основе графов».
+
+| Тег | Реализация |
 |---|---|
-| Django | Django 5.2 LTS; приложения `catalog`, `interactions`, `recommender`, `analytics`, `frontend` |
-| DRF | REST API: сериализаторы, ViewSet'ы и роутеры (`/api/items/`, `/api/interactions/`, `/api/recommendations/`, `/api/stats/`) |
-| PostgreSQL | Основная СУБД: модели каталога и взаимодействий, M2M авторов и жанров, агрегаты статистики |
+| Algorithms | Personalized PageRank, kNN, коллаборативная фильтрация по косинусу профилей, гибридное ранжирование (`apps/recommender/`) |
+| DRF | REST API: сериализаторы, ViewSet'ы, APIView и роутеры (`/api/items/`, `/api/authors/`, `/api/genres/`, `/api/interactions/`, `/api/recommendations/`, `/api/stats/`) |
+| Django | Django 5.2 LTS; пять приложений: `catalog`, `interactions`, `recommender`, `analytics`, `frontend` |
+| FBV/CBV | FBV — `home`, `preferences`, `recommendations` (`apps/frontend/views.py`); CBV — `SignUpView(CreateView)`, ViewSet'ы `ItemViewSet`, `AuthorViewSet`, `GenreViewSet`, `InteractionViewSet`, APIView `RecommendationView`, `StatsAPIView` |
+| Git | Ветки `main` / `develop` / `feature/*`, слияния через pull request, тематическая история коммитов |
+| ORM | Django ORM: ForeignKey и ManyToMany, агрегации (`Count`, `Sum`, `Max`, `Q`), оптимизация запросов (`prefetch_related`, `in_bulk`, `values_list`) |
+| PEP8 | `ruff check .` — чисто; правила в `pyproject.toml` |
+| PostgreSQL | Основная СУБД: модели каталога и взаимодействий, M2M авторов и жанров, агрегаты статистики; Docker Compose с PostgreSQL 16 |
+| Readme | Документация: установка, запуск, API, алгоритмы, эксперименты и метрики |
+
+Дополнительные технологии (вне обязательных тегов):
+
+| Технология | Назначение |
+|---|---|
 | NetworkX | Двудольный граф «читатель — книга», проекция на книги, PageRank (`apps/recommender/`) |
 | Redis | Кэш графа и рекомендаций с версией; ключи зависимы от изменений действий |
 | Bootstrap | Шаблоны страниц и тема оформления (`templates/`, `static/css/theme.css`) |
-| Tests | pytest: 121 тест, покрытие прикладного кода 94% (ориентир 75%) |
+| Chart.js | Графики статистики (локальная копия в `static/vendor`) |
+| Docker Compose | Контейнеризация: web, PostgreSQL 16, Redis 7 |
+| pytest | 121 тест, покрытие прикладного кода 94% (ориентир 75%) |
+| GitHub Actions | ruff, `manage.py check` и тесты на PostgreSQL при push и pull request |
 
 Функции из ТЗ: PageRank, коллаборативная фильтрация (kNN по косинусу
 профилей) и ближайшие соседи — в `apps/recommender/`; ввод предпочтений —
