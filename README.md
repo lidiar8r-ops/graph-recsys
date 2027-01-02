@@ -1,5 +1,7 @@
 # graph-recsys — «Книжное созвездие»: система рекомендаций на основе графов
 
+![tests](https://github.com/lidiar8r-ops/graph-recsys/actions/workflows/tests.yml/badge.svg)
+
 Дипломный проект (OA4): веб-сервис «Книжное созвездие», который рекомендует книги
 на основе графа предпочтений пользователей и элементов. Используются PageRank,
 коллаборативная фильтрация и k-Nearest Neighbors (NetworkX), результаты
@@ -380,6 +382,10 @@ pytest --cov=apps --cov-report=term-missing
 Покрытие прикладного кода — **94%** (без миграций, админки и самих тестов).
 Есть сквозной тест сценария: регистрация → вход → оценка → рекомендации →
 статистика.
+
+Непрерывная интеграция — `.github/workflows/tests.yml`: на push и pull request
+в `main` и `develop` GitHub Actions поднимает PostgreSQL 16, ставит зависимости
+и запускает `ruff check`, `manage.py check` и `pytest` с порогом покрытия 75%.
 
 ## Сценарий показа на защите (5 минут)
 
