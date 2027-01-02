@@ -5,16 +5,18 @@
 
 {% block content %}
 <section class="hero-night rounded-4 mb-4">
-  <img class="hero-art" src="{% static 'img/hero-night.jpg' %}"
-       width="1672" height="941"
-       alt="Раскрытая книга на столе, над которой загорается созвездие">
-  <div class="hero-shade"></div>
-  <span class="star" style="left:62.9%; top:38.9%; animation-delay:0s"></span>
-  <span class="star" style="left:67.3%; top:32.4%; animation-delay:.42s"></span>
-  <span class="star" style="left:72.0%; top:37.1%; animation-delay:.84s"></span>
-  <span class="star" style="left:74.1%; top:26.6%; animation-delay:1.26s"></span>
-  <span class="star is-bright" style="left:80.8%; top:21.9%; animation-delay:1.68s"></span>
-  <span class="star is-bright" style="left:85.3%; top:12.1%; animation-delay:2.1s"></span>
+  <div class="hero-scene">
+    <img class="hero-art" src="{% static 'img/hero-night.jpg' %}"
+         width="1672" height="941"
+         alt="Раскрытая книга на столе, над которой загорается созвездие">
+    <div class="hero-shade"></div>
+    <span class="star" style="left:62.9%; top:38.9%; animation-delay:0s"></span>
+    <span class="star" style="left:67.3%; top:32.4%; animation-delay:.42s"></span>
+    <span class="star" style="left:72.0%; top:37.1%; animation-delay:.84s"></span>
+    <span class="star" style="left:74.1%; top:26.6%; animation-delay:1.26s"></span>
+    <span class="star is-bright" style="left:80.8%; top:21.9%; animation-delay:1.68s"></span>
+    <span class="star is-bright" style="left:85.3%; top:12.1%; animation-delay:2.1s"></span>
+  </div>
 
   <div class="hero-content">
     <p class="small text-uppercase mb-2" style="letter-spacing:.16em; color: var(--accent)">

@@ -64,6 +64,12 @@ h1, h2, .display-5, .display-6 {
 }
 .hero-night h1 { color: #ffffff; }
 
+.hero-night .hero-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .hero-night .hero-art {
   display: block;
   width: 100%;
@@ -118,10 +124,18 @@ h1, h2, .display-5, .display-6 {
 }
 
 @media (max-width: 767px) {
+  /* На телефоне картинка и звёзды остаются — тонкой полосой над текстом. */
   .hero-night { aspect-ratio: auto; }
-  .hero-night .hero-art { display: none; }
-  .hero-night .hero-content { position: static; padding: 1.75rem; }
-  .hero-night .star { display: none; }
+  .hero-night .hero-scene { position: relative; inset: auto; height: 150px; }
+  .hero-night .hero-art { height: 100%; object-position: 72% 35%; }
+  .hero-night .hero-shade {
+    background: linear-gradient(rgba(7, 19, 40, 0.05), rgba(7, 19, 40, 0.5));
+  }
+  .hero-night .hero-content {
+    position: static;
+    padding: 1.25rem 1.25rem 1.5rem;
+    max-width: none;
+  }
 }
 
 .hero-night .btn-ghost {
