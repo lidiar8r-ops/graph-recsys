@@ -39,8 +39,8 @@ def test_item_neighbors_finds_books_read_by_same_users(scene):
     neighbors = item_neighbors(scene["first"].id, graph=build_graph(), limit=5)
 
     by_id = {row["item_id"]: row["score"] for row in neighbors}
-    assert by_id[scene["second"].id] == 20.0  # alice: 5 * 4
-    assert by_id[scene["third"].id] == 20.0  # boris: 4 * 5
+    assert by_id[scene["second"].id] == pytest.approx(0.8)  # alice: 1.0 * 0.8
+    assert by_id[scene["third"].id] == pytest.approx(0.8)  # boris: 0.8 * 1.0
 
 
 @pytest.mark.django_db
@@ -53,8 +53,8 @@ def test_top_pairs_ranks_by_shared_users(scene):
     pairs = top_pairs(graph=build_graph(), limit=10)
 
     scores = {(row["item_a"], row["item_b"]): row["score"] for row in pairs}
-    assert scores[(scene["first"].id, scene["second"].id)] == 20.0
-    assert scores[(scene["first"].id, scene["third"].id)] == 20.0
+    assert scores[(scene["first"].id, scene["second"].id)] == pytest.approx(0.8)
+    assert scores[(scene["first"].id, scene["third"].id)] == pytest.approx(0.8)
     assert (scene["second"].id, scene["third"].id) not in scores
 
 
