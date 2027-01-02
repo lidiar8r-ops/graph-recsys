@@ -1,9 +1,13 @@
-"""Оценка методов рекомендаций: leave-one-out, hit@k и MRR.
+"""Оценка методов рекомендаций: leave-one-out, hit@k, precision, recall, NDCG и MRR.
 
 Схема: у каждого читателя скрывается одно положительное действие (последнее по
 времени). Для оценки из графа удаляется только ребро этого пользователя —
 книги остальных остаются, поэтому скрытая книга не исчезает из пула кандидатов.
 Затем top-k каждого метода проверяется на попадание скрытой книги.
+
+Скрытая книга — единственный релевантный ответ, поэтому recall@k совпадает
+с hit@k, precision@k равен hit@k, делённому на k, а NDCG@k — это обратный
+логарифм позиции найденной книги.
 
 «Положительное» действие — лайк или оценка от 4 и выше: нейтральные просмотры
 и низкие оценки качество рекомендаций не характеризуют.
@@ -11,7 +15,9 @@
 
 from __future__ import annotations
 
+import math
 import random
+from collections import defaultdict
 
 from django.db.models import Count, Q
 
@@ -28,6 +34,23 @@ METHODS = ("random", "popularity", "knn", "pagerank", "content", "hybrid")
 def hit_at_k(rank: int | None, k: int) -> int:
     """1, если правильный ответ оказался в top-k."""
     return 1 if rank is not None and rank <= k else 0
+
+
+def precision_at_k(rank: int | None, k: int) -> float:
+    """Доля релевантных книг в выдаче: один правильный ответ из k позиций."""
+    return hit_at_k(rank, k) / k
+
+
+def recall_at_k(rank: int | None, k: int) -> float:
+    """Доля найденных релевантных книг: скрытая книга одна, поэтому 0 или 1."""
+    return float(hit_at_k(rank, k))
+
+
+def ndcg_at_k(rank: int | None, k: int) -> float:
+    """NDCG с одним релевантным ответом: 1/log2(позиция + 1)."""
+    if not hit_at_k(rank, k):
+        return 0.0
+    return 1.0 / math.log2(rank + 1)
 
 
 def reciprocal_rank(rank: int | None) -> float:
@@ -110,7 +133,7 @@ def _method_ids(
 
 
 def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> dict[str, dict]:
-    """Посчитать hit@5, hit@10 и MRR для пяти методов."""
+    """Посчитать hit, precision, recall, NDCG и MRR для методов рекомендаций."""
     holdouts = choose_holdouts(max_users=max_users)
     if not holdouts:
         return {}
@@ -120,8 +143,13 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
     pool = {node[1] for node in graph if node[0] == ITEM_NODE}
     rng = random.Random(seed)
 
+    seen_by_user: dict[int, set[int]] = defaultdict(set)
+    for user_id, item_id in Interaction.objects.values_list("user_id", "item_id"):
+        seen_by_user[user_id].add(item_id)
+
     stats = {
-        name: {"hits5": 0, "hits10": 0, "rr": 0.0, "evaluated": 0} for name in METHODS
+        name: {"hits5": 0, "hits10": 0, "rr": 0.0, "ndcg5": 0.0, "ndcg10": 0.0, "evaluated": 0}
+        for name in METHODS
     }
 
     for user_id, hidden_item in holdouts.items():
@@ -132,7 +160,10 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
         if hidden_item not in pool or not profile:
             continue
 
-        candidates = pool - set(profile)
+        # Скрытая книга остаётся кандидатом — её и нужно найти; остальные,
+        # с которыми читатель уже взаимодействовал, из выдачи убираются.
+        seen = seen_by_user[user_id] - {hidden_item}
+        candidates = (pool - seen) | {hidden_item}
         if not candidates:
             continue
 
@@ -151,7 +182,7 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
             profiles=user_profiles_copy,
             popular=popular,
             rng=rng,
-            exclude=frozenset(profile),
+            exclude=frozenset(seen),
         )
 
         for name, ids in outputs.items():
@@ -159,6 +190,8 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
             stats[name]["hits5"] += hit_at_k(rank, 5)
             stats[name]["hits10"] += hit_at_k(rank, 10)
             stats[name]["rr"] += reciprocal_rank(rank)
+            stats[name]["ndcg5"] += ndcg_at_k(rank, 5)
+            stats[name]["ndcg10"] += ndcg_at_k(rank, 10)
             stats[name]["evaluated"] += 1
 
     results = {}
@@ -167,6 +200,12 @@ def evaluate_methods(*, max_users: int = 100, k: int = 10, seed: int = 42) -> di
         results[name] = {
             "hit@5": row["hits5"] / evaluated,
             "hit@10": row["hits10"] / evaluated,
+            "precision@5": row["hits5"] / evaluated / 5,
+            "precision@10": row["hits10"] / evaluated / 10,
+            "recall@5": row["hits5"] / evaluated,
+            "recall@10": row["hits10"] / evaluated,
+            "ndcg@5": row["ndcg5"] / evaluated,
+            "ndcg@10": row["ndcg10"] / evaluated,
             "mrr": row["rr"] / evaluated,
             "evaluated": row["evaluated"],
         }
