@@ -23,7 +23,7 @@
 
 | Слой | Технология |
 |---|---|
-| Язык | Python 3.11+ (проект — 3.13) |
+| Язык | Python 3.12+ (проект — 3.13) |
 | Backend | Django 5.2 LTS, Django REST Framework |
 | БД | PostgreSQL 16 |
 | Кэш | Redis 7 |
