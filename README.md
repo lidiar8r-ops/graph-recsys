@@ -423,6 +423,8 @@ pytest --cov=apps --cov-report=term-missing
 
 Презентация к защите: [`docs/presentation.pptx`](docs/presentation.pptx)
 (текст слайдов и реплики — [`docs/presentation.md`](docs/presentation.md)).
+Разбор алгоритмов простыми словами и ответы на вопросы комиссии —
+[`docs/2027-01-02-diploma-plain.md`](docs/2027-01-02-diploma-plain.md).
 
 ## Статус
 
