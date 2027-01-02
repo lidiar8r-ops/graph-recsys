@@ -57,21 +57,23 @@ hit@10 почти вдвое, PageRank вырождается на плотно�
 
 ## Запуск с нуля в Docker (02.01.2027)
 
-Клон `develop` с GitHub, отдельный проект compose на пустом томе:
+Клон ветки `feature/final-fixes` с GitHub, отдельный проект compose на пустом
+томе (порт web — 8001, чтобы не мешать локальному сайту):
 
 | Шаг | Результат |
 |---|---|
-| `git clone --branch develop`, `docker compose -p recsys-check-0201 up --build -d` | образ собран, миграции применились сами, `db` и `redis` — healthy |
+| `git clone --branch feature/final-fixes`, `docker compose -p recsys-fixes-check up --build -d` | образ собран, миграции применились сами, `db` и `redis` — healthy |
 | `/health/` | 200, `database: true`, `cache: true` |
 | `manage.py import_catalog` | 6156 книг, 2785 авторов, 229 жанров |
 | `seed_demo --users 500 … 30` | 500 читателей, 15 000 действий |
 | Гость: `/`, `/signup/`; вход `demo_0001` | 200; `/` → 302 на `/preferences/` |
 | `/preferences/`, `/recommendations/`, `/stats/` | 200 |
-| `/api/`, `/api/items/?search=…`, `/api/stats/`, `/api/recommendations/` | 200 |
-| `/recommendations/` первый запрос / повтор | 1.43 с → 0.027 с (кэш) |
+| `/api/stats/`, `/api/recommendations/` | 200, выдача с объяснениями |
+| `/recommendations/` первый запрос / повтор | 1.22 с → 0.023 с (кэш) |
 
 Проверочный стек остановлен после прогона; основной том `graph-recsys_pgdata`
-не трогался.
+не трогался. Ранняя проверка того же дня на `develop` (до исправлений) —
+та же картина: 6156/2785/229, 15 000 действий, страницы 200.
 
 ## Состояние репозитория
 
