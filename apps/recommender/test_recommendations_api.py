@@ -57,6 +57,26 @@ def test_cold_start_returns_popular(reader, other, books):
 
 
 @pytest.mark.django_db
+def test_single_low_rating_gives_popular_not_genre(reader, other, books):
+    """Единственная оценка 1 не делает жанр любимым: выдача — популярное,
+    а сама книга в рекомендации не попадает."""
+    Interaction.objects.create(
+        user=reader, item=books["Alpha"], kind=Interaction.Kind.RATING, rating=1
+    )
+    Interaction.objects.create(user=other, item=books["Beta"], kind=Interaction.Kind.LIKE)
+
+    response = auth_client(reader).get(URL, {"limit": 5})
+
+    assert response.status_code == 200
+    results = response.data["results"]
+    titles = [row["item"]["title"] for row in results]
+    assert "Alpha" not in titles
+    assert results[0]["method"] == "popular"
+    assert results[0]["item"]["title"] == "Beta"
+    assert all("Жанр" not in row["explanation"] for row in results)
+
+
+@pytest.mark.django_db
 def test_recommendations_exclude_own_items_and_explain(reader, other, books):
     Interaction.objects.create(
         user=reader, item=books["Alpha"], kind=Interaction.Kind.RATING, rating=5

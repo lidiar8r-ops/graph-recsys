@@ -7,6 +7,7 @@ from django.core.cache import cache
 
 from apps.catalog.models import Item
 from apps.catalog.titles import is_compilation
+from apps.interactions.models import Interaction
 
 from .graph import ITEM_NODE, USER_NODE, get_graph, item_node, user_node
 from .hybrid import VALID_METHODS, recommend
@@ -20,7 +21,7 @@ __all__ = [
 ]
 
 RECOMMENDATION_CACHE_TTL = 60 * 60
-RECOMMENDATION_CACHE_PREFIX = "recommender:recommendations:v1"
+RECOMMENDATION_CACHE_PREFIX = "recommender:recommendations:v2"
 RECOMMENDATION_VERSION_KEY = "recommender:recommendations:version"
 
 
@@ -51,10 +52,24 @@ def recommendation_cache_key(user_id: int, limit: int, method: str) -> str:
 
 
 def _profile_item_ids(graph: nx.Graph, user_id: int) -> set[int]:
+    """Книги профиля интересов — с положительным весом в графе."""
     node = user_node(user_id)
     if node not in graph:
         return set()
     return {neighbor[1] for neighbor in graph.neighbors(node) if neighbor[0] == ITEM_NODE}
+
+
+def _seen_item_ids(user_id: int) -> set[int]:
+    """Все книги, с которыми у читателя было любое действие.
+
+    Берётся из базы, а не из графа: низкие оценки в граф не попадают, но эти
+    книги читатель уже видел — рекомендовать их повторно нельзя.
+    """
+    return set(
+        Interaction.objects.filter(user_id=user_id)
+        .values_list("item_id", flat=True)
+        .distinct()
+    )
 
 
 def _items_by_id(item_ids: set[int]) -> dict[int, Item]:
@@ -100,13 +115,13 @@ def _shared_genre(item: Item, profile_genres: set[int]) -> str | None:
     return None
 
 
-def _popular_results(*, limit: int, profile_items: set[int]) -> list[dict]:
+def _popular_results(*, limit: int, seen_items: set[int]) -> list[dict]:
     """Популярные книги, которых читатель ещё не касался.
 
     Компиляции пропускаются: рекомендация должна вести к книге, а не к сборнику.
     """
-    rows = top_popular(limit=limit + len(profile_items) + 50)
-    rows = [row for row in rows if row["item_id"] not in profile_items]
+    rows = top_popular(limit=limit + len(seen_items) + 50)
+    rows = [row for row in rows if row["item_id"] not in seen_items]
     items = _items_by_id({row["item_id"] for row in rows})
     results = []
     for row in rows:
@@ -131,24 +146,25 @@ def _popular_results(*, limit: int, profile_items: set[int]) -> list[dict]:
 def _build_recommendations(user, *, limit: int, method: str) -> list[dict]:
     """Собрать рекомендации без кэша.
 
-    Если у пользователя нет взаимодействий (холодный старт) или запрошен метод
-    ``popular`` — возвращаются самые популярные книги, которых он ещё не
-    касался.
+    Если у пользователя нет ни одного действия (холодный старт), нет книг
+    с положительным интересом (например, одни низкие оценки) или запрошен метод
+    ``popular`` — возвращаются самые популярные книги, которых он ещё не касался.
     """
     graph = get_graph()
     profile_items = _profile_item_ids(graph, user.id)
+    seen_items = _seen_item_ids(user.id)
 
     if method == "popular" or not profile_items:
-        return _popular_results(limit=limit, profile_items=profile_items)
+        return _popular_results(limit=limit, seen_items=seen_items)
 
     # Запас на компиляции: их отсеиваем ниже, а выдача должна остаться длиной limit.
     wanted = limit + 40
     scored = recommend(
-        user.id, limit=wanted, method=method, graph=graph, exclude=profile_items
+        user.id, limit=wanted, method=method, graph=graph, exclude=seen_items
     )
-    scored = [row for row in scored if row["item_id"] not in profile_items][:wanted]
+    scored = [row for row in scored if row["item_id"] not in seen_items][:wanted]
     if not scored:
-        return _popular_results(limit=limit, profile_items=profile_items)
+        return _popular_results(limit=limit, seen_items=seen_items)
 
     sources: dict[int, int | None] = {}
     item_ids = {row["item_id"] for row in scored}

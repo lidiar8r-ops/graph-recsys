@@ -1,9 +1,14 @@
 """Двудольный граф предпочтений «пользователь — книга».
 
 Узлы графа — кортежи ``("user", id)`` и ``("item", id)``, рёбра — взаимодействия.
-Вес ребра отражает силу интереса: просмотр — 1, «нравится» — 2, оценка — её
-значение (1–5). Если по одной паре «пользователь — книга» накопилось несколько
-действий, в граф попадает максимальный вес: оценка важнее лайка, лайк — просмотра.
+Вес ребра — сила интереса: просмотр — 0.2, «нравится» — 1, оценка — по шкале
+0/0.5/0.8/1. Если по одной паре «пользователь — книга» накопилось несколько
+действий, в граф попадает максимальный вес: оценка 5 важнее лайка, лайк важнее
+просмотра.
+
+Низкие оценки (1 и 2) интереса не выражают: ребра для них не создаётся. Такие
+книги остаются в истории читателя и исключаются из выдачи, но на профиль
+интересов и рекомендации не влияют.
 
 Граф строится из таблицы взаимодействий и кэшируется целиком в Redis (или в
 памяти процесса, если Redis не настроен). Актуальность кэша определяется
@@ -24,13 +29,14 @@ from apps.interactions.models import Interaction
 
 logger = logging.getLogger(__name__)
 
-GRAPH_CACHE_KEY = "recommender:preference-graph:v1"
+GRAPH_CACHE_KEY = "recommender:preference-graph:v2"
 
 USER_NODE = "user"
 ITEM_NODE = "item"
 
-VIEW_WEIGHT = 1.0
-LIKE_WEIGHT = 2.0
+VIEW_WEIGHT = 0.2
+LIKE_WEIGHT = 1.0
+RATING_WEIGHTS = {1: 0.0, 2: 0.0, 3: 0.5, 4: 0.8, 5: 1.0}
 
 
 def user_node(user_id: int) -> tuple[str, int]:
@@ -44,9 +50,14 @@ def item_node(item_id: int) -> tuple[str, int]:
 
 
 def interaction_weight(kind: str, rating: int | None) -> float:
-    """Вес ребра для одного взаимодействия."""
+    """Сила интереса для одного взаимодействия.
+
+    Оценки 1 и 2 дают нулевой вес: читателю книга не понравилась, и ребро
+    в граф не добавляется. Просмотр — слабый сигнал, оценка 3 — средний,
+    оценки 4–5 и «нравится» — сильный.
+    """
     if kind == Interaction.Kind.RATING and rating is not None:
-        return float(rating)
+        return RATING_WEIGHTS.get(rating, 0.0)
     if kind == Interaction.Kind.LIKE:
         return LIKE_WEIGHT
     return VIEW_WEIGHT
@@ -93,6 +104,8 @@ def build_graph(
 
     graph = nx.Graph()
     for (user_id, item_id), weight in pair_weights.items():
+        if weight <= 0:
+            continue
         graph.add_edge(user_node(user_id), item_node(item_id), weight=weight)
 
     logger.info(

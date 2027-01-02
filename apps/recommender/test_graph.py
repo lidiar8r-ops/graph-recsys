@@ -47,9 +47,9 @@ def test_build_graph_has_users_items_and_weights(alice, boris, books):
 
     assert graph.number_of_nodes() == 5
     assert graph.number_of_edges() == 3
-    assert graph[user_node(alice.id)][item_node(books[0].id)]["weight"] == 1.0
-    assert graph[user_node(alice.id)][item_node(books[1].id)]["weight"] == 2.0
-    assert graph[user_node(boris.id)][item_node(books[2].id)]["weight"] == 5.0
+    assert graph[user_node(alice.id)][item_node(books[0].id)]["weight"] == 0.2
+    assert graph[user_node(alice.id)][item_node(books[1].id)]["weight"] == 1.0
+    assert graph[user_node(boris.id)][item_node(books[2].id)]["weight"] == 1.0
 
 
 @pytest.mark.django_db
@@ -63,7 +63,31 @@ def test_multiple_actions_on_one_pair_keep_max_weight(alice, books):
     graph = build_graph()
 
     assert graph.number_of_edges() == 1
-    assert graph[user_node(alice.id)][item_node(books[0].id)]["weight"] == 4.0
+    assert graph[user_node(alice.id)][item_node(books[0].id)]["weight"] == 1.0
+
+
+@pytest.mark.django_db
+def test_low_ratings_do_not_create_edges(alice, books):
+    """Оценки 1 и 2 интереса не выражают: книга в истории, но не в графе."""
+    Interaction.objects.create(
+        user=alice, item=books[0], kind=Interaction.Kind.RATING, rating=1
+    )
+    Interaction.objects.create(
+        user=alice, item=books[1], kind=Interaction.Kind.RATING, rating=2
+    )
+
+    assert build_graph().number_of_edges() == 0
+
+
+@pytest.mark.django_db
+def test_rating_3_has_medium_weight(alice, books):
+    Interaction.objects.create(
+        user=alice, item=books[0], kind=Interaction.Kind.RATING, rating=3
+    )
+
+    graph = build_graph()
+
+    assert graph[user_node(alice.id)][item_node(books[0].id)]["weight"] == 0.5
 
 
 @pytest.mark.django_db
