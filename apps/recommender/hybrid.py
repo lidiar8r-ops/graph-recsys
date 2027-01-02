@@ -25,11 +25,18 @@ VALID_METHODS = {"hybrid", "knn", "pagerank", "content", "popular"}
 
 
 def _min_max(scores: dict[int, float]) -> dict[int, float]:
-    """Привести оценки к диапазону 0–1."""
+    """Привести оценки к диапазону 0–1.
+
+    Если все значения нулевые, нулями они и остаются: отсутствие сигнала —
+    это ноль, а не максимум. Равные ненулевые значения становятся единицей:
+    различить кандидатов нельзя, но сигнал у них есть.
+    """
     if not scores:
         return {}
     low = min(scores.values())
     high = max(scores.values())
+    if high <= 0:
+        return {item_id: 0.0 for item_id in scores}
     if high - low < 1e-12:
         return {item_id: 1.0 for item_id in scores}
     return {item_id: (value - low) / (high - low) for item_id, value in scores.items()}
@@ -117,6 +124,7 @@ def _single_method_rows(
             "components": {name: round(score, 4)},
         }
         for item_id, score in normalized.items()
+        if score > 0
     ]
     rows.sort(key=lambda row: (-row["score"], row["item_id"]))
     return rows[:limit]

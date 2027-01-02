@@ -5,11 +5,45 @@ import pytest
 
 from apps.catalog.models import Genre, Item
 from apps.recommender.hybrid import (
+    _min_max,
     _single_method_rows,
     content_scores,
     recommend,
     user_genre_weights,
 )
+
+
+def test_min_max_keeps_zeros_at_zero():
+    """Отсутствие сигнала у всех кандидатов — ноль, а не максимум."""
+    assert _min_max({1: 0.0, 2: 0.0}) == {1: 0.0, 2: 0.0}
+
+
+def test_min_max_equal_positive_values_become_one():
+    assert _min_max({1: 2.0, 2: 2.0}) == {1: 1.0, 2: 1.0}
+
+
+def test_min_max_regular_scale():
+    assert _min_max({1: 0.0, 2: 5.0}) == {1: 0.0, 2: 1.0}
+
+
+@pytest.mark.django_db
+def test_hybrid_content_component_is_zero_without_genres():
+    """У книг без жанров жанровый компонент нулевой, а не максимальный."""
+    liked = Item.objects.create(title="Без жанра")
+    candidate = Item.objects.create(title="Тоже без жанра")
+
+    graph = nx.Graph()
+    graph.add_edge(("user", 1), ("item", liked.id), weight=1.0)
+    graph.add_edge(("user", 2), ("item", liked.id), weight=1.0)
+    graph.add_edge(("user", 2), ("item", candidate.id), weight=1.0)
+    profiles = {1: {liked.id: 1.0}, 2: {liked.id: 1.0, candidate.id: 1.0}}
+
+    rows = recommend(
+        1, limit=5, method="hybrid", graph=graph, profiles=profiles, exclude={liked.id}
+    )
+
+    assert rows[0]["item_id"] == candidate.id
+    assert rows[0]["components"]["content"] == 0.0
 
 
 def test_single_method_rows_excludes_before_limiting():
