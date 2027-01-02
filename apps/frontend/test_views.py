@@ -72,6 +72,37 @@ def test_preferences_hides_compilations(client, reader):
 
 
 @pytest.mark.django_db
+def test_preferences_paginates_catalog(client, reader):
+    """Каталог листается постранично по всему объёму, а не обрывается."""
+    client.force_login(reader)
+    Item.objects.bulk_create(Item(title=f"Книга {number:03d}") for number in range(45))
+
+    first = client.get("/preferences/").content.decode()
+    third = client.get("/preferences/?page=3").content.decode()
+
+    assert "Книга 000" in first
+    assert "Книга 044" not in first
+    assert "Книга 044" in third
+    assert "Страница 1 из 3" in first
+    assert "Страница 3 из 3" in third
+    assert "книг: 45" in first
+
+
+@pytest.mark.django_db
+def test_rate_keeps_page_and_query(client, reader):
+    """После оценки читатель остаётся на той же странице каталога."""
+    client.force_login(reader)
+    Item.objects.bulk_create(Item(title=f"Книга {number:03d}") for number in range(25))
+    target = Item.objects.order_by("id")[22]
+
+    response = client.post("/preferences/?page=2", {"item": target.id, "rating": 5})
+
+    assert response.status_code == 302
+    assert "page=2" in response["Location"]
+    assert Interaction.objects.filter(user=reader, item=target, rating=5).exists()
+
+
+@pytest.mark.django_db
 def test_home_redirects_authenticated(client, reader):
     client.force_login(reader)
 

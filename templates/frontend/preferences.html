@@ -71,6 +71,39 @@
         <div class="list-group-item text-muted">Ничего не найдено.</div>
       {% endfor %}
     </div>
+
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="mt-3" aria-label="Страницы каталога">
+        <ul class="pagination mb-1 justify-content-center flex-wrap">
+          <li class="page-item {% if not page.has_previous %}disabled{% endif %}">
+            {% if page.has_previous %}
+              <a class="page-link" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">Назад</a>
+            {% else %}
+              <span class="page-link">Назад</span>
+            {% endif %}
+          </li>
+          <li class="page-item disabled">
+            <span class="page-link">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+          </li>
+          <li class="page-item {% if not page.has_next %}disabled{% endif %}">
+            {% if page.has_next %}
+              <a class="page-link" href="?{% if query %}q={{ query|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">Вперёд</a>
+            {% else %}
+              <span class="page-link">Вперёд</span>
+            {% endif %}
+          </li>
+        </ul>
+        <p class="text-muted small text-center mb-0">
+          {% if query %}По запросу «{{ query }}» найдено{% else %}В каталоге{% endif %}
+          книг: {{ page.paginator.count }}
+        </p>
+      </nav>
+    {% else %}
+      <p class="text-muted small mt-3 mb-0">
+        {% if query %}По запросу «{{ query }}» найдено{% else %}В каталоге{% endif %}
+        книг: {{ page.paginator.count }}
+      </p>
+    {% endif %}
   </div>
 
   <div class="col-lg-4">

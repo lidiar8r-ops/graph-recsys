@@ -5,18 +5,20 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView
 
 from apps.catalog.models import Item
 from apps.catalog.search import filter_items_by_text
-from apps.catalog.titles import is_compilation
+from apps.catalog.titles import exclude_compilations, is_compilation
 from apps.interactions.models import Interaction
 from apps.recommender.popularity import top_popular
 from apps.recommender.services import VALID_METHODS, recommendations_for_user
 
 RATING_VALUES = [5, 4, 3, 2, 1]
+CATALOG_PAGE_SIZE = 20
 METHOD_LABELS = [
     ("hybrid", "Гибрид"),
     ("knn", "Похожие читатели"),
@@ -61,18 +63,22 @@ class SignUpView(CreateView):
 def preferences(request):
     """Каталог с оценкой книг и список своих оценок.
 
-    Сборники-компиляции скрыты отовсюду в интерфейсе: оценивать и видеть
-    в списке стоит конкретные книги, а не полки. В данных записи не меняются.
+    Каталог листается постранично; сборники-компиляции скрыты на уровне
+    запроса, поэтому страницы и счётчик не «худеют» из-за фильтрации
+    в Python. В данных записи не меняются.
     """
     query = request.GET.get("q", "").strip()
+    page_number = request.GET.get("page", 1)
 
     if request.method == "POST":
-        return _rate_item(request, query)
+        return _rate_item(request, query, page_number)
 
     catalog = filter_items_by_text(
         Item.objects.prefetch_related("authors", "genres"), query
     )
-    items = [item for item in catalog[:60] if not is_compilation(item.title)][:30]
+    catalog = exclude_compilations(catalog).order_by("id")
+    page = Paginator(catalog, CATALOG_PAGE_SIZE).get_page(page_number)
+    items = list(page.object_list)
 
     ratings = dict(
         Interaction.objects.filter(user=request.user, kind=Interaction.Kind.RATING)
@@ -93,6 +99,7 @@ def preferences(request):
         "frontend/preferences.html",
         {
             "query": query,
+            "page": page,
             "rows": rows,
             "my_ratings": my_ratings,
             "rating_values": RATING_VALUES,
@@ -100,7 +107,7 @@ def preferences(request):
     )
 
 
-def _rate_item(request, query):
+def _rate_item(request, query, page_number=1):
     """Сохранить оценку книги: повторная оценка обновляет прежнюю."""
     item_id = request.POST.get("item")
     raw_rating = request.POST.get("rating")
@@ -122,8 +129,13 @@ def _rate_item(request, query):
             messages.error(request, "Оценка должна быть от 1 до 5.")
 
     target = reverse("frontend:preferences")
+    params = {}
     if query:
-        target = f"{target}?{urlencode({'q': query})}"
+        params["q"] = query
+    if str(page_number) not in ("", "1"):
+        params["page"] = page_number
+    if params:
+        target = f"{target}?{urlencode(params)}"
     return redirect(target)
 
 

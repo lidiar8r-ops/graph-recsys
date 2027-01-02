@@ -15,3 +15,15 @@ def is_compilation(title: str) -> bool:
     """True, если название помечает сборник-компиляцию."""
     lowered = title.casefold()
     return any(marker in lowered for marker in COMPILATION_MARKERS)
+
+
+def exclude_compilations(queryset):
+    """Убрать из queryset записи-сборники прямо в SQL.
+
+    Тот же признак, что у `is_compilation`, но применённый к запросу: так
+    пагинация каталога считает страницы уже без сборников и не теряет книги
+    из-за фильтрации в Python.
+    """
+    for marker in COMPILATION_MARKERS:
+        queryset = queryset.exclude(title__iregex=marker)
+    return queryset
